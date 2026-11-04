@@ -47,8 +47,8 @@ export default function EasterEggs() {
       keysRef.current = nextKeys;
 
       if (nextKeys.join("|") === konami.join("|")) {
-        reveal("Konami accepted. Recruiter brief is now highlighted in Work.");
-        document.getElementById("resume")?.scrollIntoView({ block: "start" });
+        reveal("Konami accepted. 🎮 Opening the game version of this portfolio…");
+        window.setTimeout(() => window.dispatchEvent(new Event("open-game")), 900);
       }
 
       if (/^[a-z0-9 ]$/i.test(event.key)) {
@@ -56,11 +56,12 @@ export default function EasterEggs() {
         typedRef.current = nextTyped;
 
         if (nextTyped.includes("hire me") || nextTyped.includes("hireme")) {
-          reveal("Command accepted: opening the fastest route to projects.");
-          window.location.hash = "resume";
+          reveal("Command accepted 🤝 Taking you straight to my contact details.");
+          document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
         }
-        if (nextTyped.includes("brain")) {
-          reveal("Neural route armed. Try the Brain map nodes.");
+        if (nextTyped.includes("chess")) {
+          reveal("♞ A challenger appears! Scroll to “Off the clock” to play me.");
+          document.getElementById("offclock")?.scrollIntoView({ behavior: "smooth" });
         }
       }
     };
@@ -79,7 +80,7 @@ export default function EasterEggs() {
       {message && (
         <motion.div
           aria-live="polite"
-          className="fixed bottom-4 left-1/2 z-50 flex w-[min(92vw,520px)] -translate-x-1/2 items-center justify-between gap-4 rounded-md border border-[color:var(--border)] bg-[rgba(7,8,11,0.94)] px-4 py-3 text-sm text-[var(--foreground)] shadow-2xl"
+          className="comic-card fixed bottom-16 left-1/2 z-50 flex w-[min(92vw,520px)] -translate-x-1/2 items-center justify-between gap-4 !bg-[var(--yellow)] text-[var(--on-yellow)] px-4 py-3 text-sm font-bold"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
@@ -87,7 +88,7 @@ export default function EasterEggs() {
           <span>{message}</span>
           <button
             aria-label="Close secret message"
-            className="grid size-8 shrink-0 place-items-center rounded border border-white/10 hover:bg-white/10"
+            className="grid size-8 shrink-0 place-items-center rounded border border-[var(--border)] hover:bg-[var(--surface-strong)]"
             onClick={() => setMessage(null)}
             type="button"
           >

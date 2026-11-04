@@ -1,8 +1,13 @@
 import { redirect } from "next/navigation";
 
-export default async function SpotifyCallback({ searchParams }: { searchParams: { code?: string, error?: string } }) {
-  const code = searchParams.code;
-  const error = searchParams.error;
+export default async function SpotifyCallback({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string; error?: string }>;
+}) {
+  const params = await searchParams;
+  const code = params.code;
+  const error = params.error;
 
   if (error) {
     return <div className="p-10 text-red-500 font-mono">Error: {error}</div>;

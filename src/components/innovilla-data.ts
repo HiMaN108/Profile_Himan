@@ -24,6 +24,11 @@ export interface Mission {
   objective: string;
   impact: string;
   liveUrl: string;
+  /**
+   * The live site is gone (client retired it, server shut down…). The card shows an
+   * "Offline" badge and this note in place of the live link. Add `videoUrl` for a demo recording.
+   */
+  offline?: { note: string; archiveUrl?: string };
   techStack: string[];
   videoUrl?: string;
   pdfUrl?: string;
@@ -46,6 +51,14 @@ export interface Company {
   role: string;
   isCurrent: boolean;
   workMode: "remote" | "onsite" | "hybrid";
+  /** "YYYY-MM" — used to work out how long I spent there. */
+  start?: string;
+  /** "YYYY-MM", inclusive. Omit while the role is current. */
+  end?: string;
+  /** Industry software role (counts toward "relevant" experience). */
+  relevant?: boolean;
+  /** Stack I use in the role, shown on the experience card. */
+  stack?: string[];
   missions: Mission[];
 }
 
@@ -58,6 +71,9 @@ export const innovillaCompany: Company = {
   role: "Software Developer Intern",
   isCurrent: false,
   workMode: "onsite",
+  start: "2025-06",
+  end: "2025-10",
+  relevant: true,
   missions: [
     {
       id: "clearo",
@@ -70,6 +86,9 @@ export const innovillaCompany: Company = {
         "Worked on the static website for Clearo, a company vertical platform offering subscription-based and rental RO water purifier systems.",
       impact: "Fully Built & Deployed",
       liveUrl: "https://clearro.com/",
+      offline: {
+        note: "The client has since taken clearro.com offline, so there's no live link. Ask me for a walkthrough of what I built.",
+      },
       techStack: ["HTML", "CSS", "JavaScript", "Responsive Design"],
       dataLogs: [],
       features: [

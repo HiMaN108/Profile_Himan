@@ -292,32 +292,15 @@ export default function ConnectionClient() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl pt-32 pb-24">
+    <div className="mx-auto max-w-7xl">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-16 pl-6 border-l-2 border-[var(--pink)]"
+        className="mb-16"
       >
-        <div className="flex items-center gap-3 mb-4">
-          <Activity className="size-5 text-[var(--pink)]" />
-          <span className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-[var(--pink)]">
-            Comms_Uplink_Established
-          </span>
-        </div>
-        <h1 className="text-4xl md:text-6xl font-black uppercase italic tracking-tighter text-white mb-4">
-          Connection{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--pink)] to-[var(--violet)]">
-            Hub
-          </span>
-        </h1>
-        <p className="text-white/50 max-w-xl text-sm leading-relaxed">
-          Direct lines to my communication channels, live telemetry from my
-          engineering and gaming profiles, and matchmaking for co-op missions.
-        </p>
-
         {/* Uplink Channels Row */}
-        <div className="mt-8 flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap items-center gap-6">
           {SOCIAL_LINKS.map((link) => (
             <Link
               key={link.name}

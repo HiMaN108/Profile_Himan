@@ -1,5 +1,9 @@
-import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { escapeHtml, isEmail } from "@/lib/escapeHtml";
+import { comicEmail, comicPage, resumeAttachment, RESUME_PATH, SITE, theme } from "@/lib/emailTemplate";
+
+const html = (body: string, status = 200) =>
+  new Response(body, { status, headers: { "Content-Type": "text/html; charset=utf-8" } });
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -10,6 +14,13 @@ export async function GET(req: Request) {
   if (!email || !status) {
     return new Response("Missing parameters", { status: 400 });
   }
+  if (!isEmail(email) || (status !== "accepted" && status !== "declined")) {
+    return new Response("Invalid parameters", { status: 400 });
+  }
+  const safeEmail = escapeHtml(email);
+  const safeDifficulty = escapeHtml((difficulty ?? "").slice(0, 20).toUpperCase());
+  const isAccepted = status === "accepted";
+  const baseUrl = new URL(req.url).origin;
 
   try {
     const transporter = nodemailer.createTransport({
@@ -20,46 +31,66 @@ export async function GET(req: Request) {
       },
     });
 
-    const isAccepted = status === "accepted";
-    
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
+    const emailHtml = isAccepted
+      ? comicEmail({
+          kicker: "Your challenge",
+          title: "Challenge accepted!",
+          sticker: "GAME ON!",
+          introHtml: `Thanks for the challenge! I’ve read your ${
+            safeDifficulty ? `<strong>${safeDifficulty}</strong>-level ` : ""
+          }brief and I’m taking it on. I’ll get back to you soon with a plan or a first prototype.`,
+          bubble: {
+            label: "What happens next",
+            html: "I’ll reply to this email with questions or a first version. If you have more details, just hit reply and send them over.",
+            tint: theme.tintGreen,
+          },
+          buttons: [
+            { label: "See my work →", href: `${SITE}/#projects` },
+            { label: "Download my resume", href: `${SITE}${RESUME_PATH}`, tone: "plain" },
+          ],
+          footerHtml: "My resume is attached to this email as a PDF.",
+        })
+      : comicEmail({
+          kicker: "Your challenge",
+          title: "Thanks for the challenge",
+          sticker: "SOON!",
+          stickerColor: theme.tintBlue,
+          introHtml:
+            "I really appreciate you sending it over. I can’t take this one on right now because my schedule is full, but I’d love to hear from you again.",
+          buttons: [
+            { label: "Send another idea →", href: `${SITE}/#contact` },
+            { label: "Download my resume", href: `${SITE}${RESUME_PATH}`, tone: "plain" },
+          ],
+          footerHtml: "My resume is attached to this email as a PDF.",
+        });
+
+    await transporter.sendMail({
+      from: `"Himanshu Maurya" <${process.env.EMAIL_USER}>`,
       to: email,
-      subject: isAccepted ? "CHALLENGE ACCEPTED // Himanshu Maurya" : "MISSION DECLINED // Himanshu Maurya",
-      text: isAccepted 
-        ? `Hello, I have reviewed your ${difficulty} tier challenge and have decided to take it on. Expect a tactical briefing or solution prototype soon.`
-        : `Thank you for the mission brief. Due to current deployment schedules, I cannot accept this challenge at this time.`,
-      html: `
-        <div style="font-family: monospace; background: #0f1923; color: #ece8e1; padding: 30px; border: 1px solid ${isAccepted ? "#00f2ff" : "#ff4655"}33;">
-          <h2 style="color: ${isAccepted ? "#00f2ff" : "#ff4655"}; margin-top: 0; letter-spacing: 2px;">// ${isAccepted ? "CHALLENGE_ACCEPTED" : "MISSION_DECLINED"}</h2>
-          <p style="line-height: 1.6; color: #ece8e1;">${isAccepted 
-            ? `I have reviewed your <b>${difficulty?.toUpperCase()}</b> tier challenge and have decided to take it on. I am currently decrypting the intel and will reach out with a tactical solution shortly.`
-            : `Thank you for the mission brief. Due to current deployment schedules and ongoing operations, I cannot accept this specific challenge at this time.`
-          }</p>
-          <hr style="border: 0; border-top: 1px solid #ffffff10; margin: 20px 0;" />
-          <p style="font-size: 0.8rem; color: #808080;">- Himanshu Maurya (Protocol Agent)</p>
-        </div>
-      `,
-    };
-
-    await transporter.sendMail(mailOptions);
-
-    return new Response(`
-      <body style="background: #0f1923; color: white; font-family: monospace; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0;">
-        <div style="text-align: center; border: 1px solid #ffffff20; padding: 40px; border-radius: 4px; background: rgba(0,0,0,0.3);">
-          <h1 style="color: ${isAccepted ? "#00f2ff" : "#ff4655"}; letter-spacing: 4px;">TRANSMISSION SENT</h1>
-          <p style="margin-top: 20px; color: #808080;">You have <b>${status.toUpperCase()}</b> the challenge from:</p>
-          <p style="font-size: 1.2rem; color: #ece8e1;">${email}</p>
-          <div style="margin-top: 40px;">
-            <a href="/" style="color: white; text-decoration: none; border: 1px solid white; padding: 12px 25px; text-transform: uppercase; font-size: 12px; font-weight: bold; letter-spacing: 2px;">Return to Command</a>
-          </div>
-        </div>
-      </body>
-    `, {
-      headers: { "Content-Type": "text/html" },
+      subject: isAccepted ? "Challenge accepted! — Himanshu Maurya" : "About your challenge — Himanshu Maurya",
+      text: isAccepted
+        ? `Thanks for the challenge! I've read your ${difficulty ?? ""} brief and I'm taking it on. I'll get back to you soon with a plan or a first prototype.\n\n— Himanshu Maurya`
+        : `Thanks for the challenge! I can't take this one on right now because my schedule is full, but I'd love to hear from you again.\n\n— Himanshu Maurya`,
+      html: emailHtml,
+      attachments: [resumeAttachment(baseUrl)],
     });
+
+    return html(
+      comicPage({
+        title: "Reply sent!",
+        sticker: isAccepted ? "YES!" : "DONE",
+        html: `You <strong>${isAccepted ? "accepted" : "declined"}</strong> the challenge from<br /><span style="display:inline-block;margin-top:8px;background:${theme.yellow};border:2px solid ${theme.ink};border-radius:999px;padding:3px 12px;font-weight:700;">${safeEmail}</span><br /><br />They’ve been emailed your answer.`,
+      }),
+    );
   } catch (error) {
     console.error("Response Error:", error);
-    return new Response("Critical Failure: Failed to send response transmission.", { status: 500 });
+    return html(
+      comicPage({
+        title: "Uh-oh!",
+        sticker: "OOPS",
+        html: "The reply email didn’t go through. Check the Gmail app password, then try the button again.",
+      }),
+      500,
+    );
   }
 }

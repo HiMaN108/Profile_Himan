@@ -1,6 +1,5 @@
 "use client";
 
-import PortfolioShell from "@/components/PortfolioShell";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -18,7 +17,7 @@ import {
 } from "lucide-react";
 import { armoryItems } from "@/lib/armory";
 
-export default function ArmoryPage() {
+export default function ArmorySection() {
   const [ytData, setYtData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -47,30 +46,7 @@ export default function ArmoryPage() {
   };
 
   return (
-    <PortfolioShell>
-      <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
-        {/* Header Section */}
-        <section className="mb-12 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div className="relative">
-            <div className="flex items-center gap-3 font-mono text-[0.7rem] font-bold uppercase tracking-[0.3em] text-[var(--amber)]">
-              <span className="h-1 w-1 bg-[var(--amber)]" />
-              <span>Protocol // Armory_Hub</span>
-              <span className="h-[1px] flex-1 bg-[var(--amber)]/20 max-w-[100px]" />
-            </div>
-            
-            <h1 className="mt-4 text-5xl font-black italic uppercase tracking-tighter sm:text-7xl">
-              Gear <span className="text-white/20 select-none">& Ops</span>
-            </h1>
-
-            <div className="group mt-6 flex max-w-3xl items-start gap-5 border-l-2 border-[var(--amber)]/30 bg-gradient-to-r from-[var(--amber)]/5 to-transparent py-2 pl-6">
-              <p className="text-lg leading-relaxed text-[var(--muted)]">
-                The collection of <span className="text-white font-bold italic uppercase tracking-wide">Secondary Objectives</span>. 
-                From freelance contracts and creator content to experimental gear and upcoming marketplace deployments.
-              </p>
-            </div>
-          </div>
-        </section>
-
+    <div>
         {/* Signal Broadcast (YouTube) */}
         <section className="mb-12">
           <div className="mb-6 flex items-center gap-3 font-mono text-[0.7rem] font-bold uppercase tracking-[0.4em] text-red-500">
@@ -81,7 +57,8 @@ export default function ArmoryPage() {
           
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
             className="relative overflow-hidden rounded-sm border border-white/5 bg-black/40 p-8 backdrop-blur-md"
           >
             <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-red-600/10 blur-[60px]" />
@@ -237,7 +214,8 @@ export default function ArmoryPage() {
                   <motion.div
                     key={item.id}
                     initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
                     transition={{ delay: idx * 0.1 }}
                     className="group relative flex flex-col h-full overflow-hidden rounded-sm border border-[var(--cyan)]/20 bg-[var(--cyan)]/[0.02] p-6 hover:bg-[var(--cyan)]/[0.05] transition-all"
                   >
@@ -296,7 +274,8 @@ export default function ArmoryPage() {
                   <motion.div
                     key={item.id}
                     initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
                     transition={{ delay: idx * 0.1 }}
                     className="group relative flex flex-col h-full overflow-hidden rounded-sm border border-[var(--violet)]/20 bg-[var(--violet)]/[0.02] p-6 hover:bg-[var(--violet)]/[0.05] transition-all"
                   >
@@ -382,7 +361,8 @@ export default function ArmoryPage() {
             <motion.div 
               key={item.id}
               initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
               className="relative overflow-hidden rounded-sm border border-white/5 bg-gradient-to-br from-[var(--valorant-red)]/20 to-transparent p-8 backdrop-blur-md"
             >
               <div className="absolute right-10 top-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
@@ -428,7 +408,6 @@ export default function ArmoryPage() {
             </motion.div>
           ))}
         </section>
-      </main>
-    </PortfolioShell>
+    </div>
   );
 }

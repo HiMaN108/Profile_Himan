@@ -7,7 +7,7 @@ import runBallData from "../../public/images/run_ball.json";
 export default function AgentDossier() {
   return (
     <section
-      className="theme-panel relative mt-20 overflow-hidden rounded-lg border border-white/5 bg-black/40 p-8 sm:p-14 backdrop-blur-md"
+      className="theme-panel relative overflow-hidden rounded-lg border border-white/5 bg-black/40 p-8 sm:p-14 backdrop-blur-md"
       id="resume"
     >
       {/* Background Glow */}

@@ -8,6 +8,10 @@ export type ArmoryItem = {
   brief: string;
   tech: string[];
   link?: string;
+  /** Source code on GitHub. */
+  repo?: string;
+  /** Walkthrough / demo recording. */
+  videoUrl?: string;
   companyLink?: string;
   accent: string;
   logo?: string;
@@ -25,8 +29,21 @@ export const armoryItems: ArmoryItem[] = [
       "We're your outsourced team for media, content, design, and website support — delivered by a dedicated remote team. No hiring. No overhead. Just execution.",
     tech: ["Next.js", "Tailwind", "Content Systems"],
     accent: "var(--cyan)",
-    link: "https://stophermedia.vercel.app/",
-    companyLink: "https://stophermedia.vercel.app/",
+    link: "https://stophermedia.com/",
+    companyLink: "https://stophermedia.com/",
+  },
+  {
+    id: "avatar-dance-studio",
+    title: "Avatar Dance Studio",
+    type: "Freelance",
+    status: "COMPLETED",
+    brief:
+      "A browser studio for a client that makes a 3D avatar dance in sync with any song and exports it as an MP4 with the mixed audio. Beat detection, beat-locked choreography, a multi-track mixer and a camera director, all in the browser.",
+    tech: ["React", "Three.js", "Web Audio", "WebCodecs", "Zustand"],
+    accent: "var(--orange)",
+    link: "https://videomixingtone.vercel.app/",
+    repo: "https://github.com/HiMaN108/3d_Video_mixing",
+    timeline: "Oct 2026",
   },
 
   // Assignments / Tactical
@@ -43,6 +60,20 @@ export const armoryItems: ArmoryItem[] = [
     companyLink: "https://takeuforward.org/",
     logo: "/images/takeUForward_logo.png",
     timeline: "4 Hours",
+  },
+  {
+    id: "ajaia-docs",
+    title: "Ajaia Docs",
+    type: "Assignment",
+    status: "COMPLETED",
+    brief:
+      "A lightweight Google Docs-style editor: rich text with autosave, .txt/.md/.docx import, Markdown export, and sharing as Viewer or Editor with access enforced on the server. Covered by 36 unit/integration tests plus Playwright e2e.",
+    tech: ["Next.js 16", "Tiptap", "Drizzle", "SQLite / Turso", "Zod"],
+    accent: "var(--green)",
+    link: "https://ajaia-docs-six-gules.vercel.app",
+    repo: "https://github.com/HiMaN108/ajaia-docs",
+    videoUrl: "https://www.youtube.com/watch?v=NGd3ZzasgFQ",
+    timeline: "Nov 2026",
   },
 
   // Business (Banarasi Saree)

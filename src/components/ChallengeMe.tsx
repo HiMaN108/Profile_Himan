@@ -66,7 +66,7 @@ export default function ChallengeMe() {
 
   if (transmitted) {
     return (
-      <section className="theme-panel mt-14 rounded-lg border border-[var(--green)]/30 bg-black/60 p-5 sm:p-7 backdrop-blur-md text-center">
+      <section className="theme-panel rounded-lg border border-[var(--green)]/30 bg-black/60 p-5 sm:p-7 backdrop-blur-md text-center">
         <div className="flex flex-col items-center gap-4">
           <div className="h-16 w-16 rounded-full border-2 border-[var(--green)] flex items-center justify-center text-[var(--green)] animate-pulse">
             <Send className="size-8" />
@@ -88,7 +88,7 @@ export default function ChallengeMe() {
   }
 
   return (
-    <section className="theme-panel mt-14 rounded-lg border border-white/5 bg-black/40 p-5 sm:p-7 backdrop-blur-sm">
+    <section className="theme-panel rounded-lg border border-white/5 bg-black/40 p-5 sm:p-7 backdrop-blur-sm">
       {/* Header with Switcher */}
       <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end border-b border-white/10 pb-8">
         <div className="relative">

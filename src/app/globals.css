@@ -1,36 +1,53 @@
 @import "tailwindcss";
 
+/* ---------- Paper: the default, plain reading mode ----------
+   Accent names are historical: --valorant-red is the primary accent
+   (a blue-ink "pen") and --cyan the secondary. */
 :root {
-  color-scheme: dark;
-  --background: #07080b;
-  --foreground: #f5f2ec;
-  --muted: #aaa7a0;
-  --surface: #11141a;
-  --surface-strong: #181d25;
-  --border: rgba(245, 242, 236, 0.14);
-  --valorant-red: #ff4655;
-  --valorant-red-strong: #e53947;
-  --cyan: #00d1ff;
-  --green: #45f5a1;
-  --amber: #ffd166;
-  --violet: #a78bfa;
-  --purple: #c084fc;
-  --pink: #f472b6;
-  --orange: #fb923c;
-  --font-sans:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  color-scheme: light;
+  /* Comic palette: cream paper, black ink, four bold primaries. */
+  /* Defaults = the "Classic Comic" theme. src/lib/themes.ts overrides these
+     on <html> for the other themes; keep the two in sync. */
+  --ink: #141414;
+  --background: #fff8e7;
+  --foreground: #141414;
+  --muted: #4d4840;
+  --surface: #ffffff;
+  --surface-strong: #fff1c4;
+  --border: var(--ink);
+  --rule: rgba(20, 20, 20, 0.08);
+  --yellow: #ffd23f; /* the "pop" fill — not always yellow in other themes */
+  --on-yellow: #141414;
+  --tint-1: #bde0fe;
+  --tint-2: #ffc8dd;
+  --tint-3: #caffbf;
+  --tint-4: #fff6d6;
+  --dot: rgba(20, 20, 20, 0.075);
+  --cat-filter: none; /* recolors the Rive cat scene per theme */
+  --valorant-red: #d62839; /* primary text accent (name is historical) */
+  --valorant-red-strong: #c1121f;
+  --cyan: #1d6fe0;
+  --green: #0f8a55;
+  --amber: #b86a00;
+  --violet: #7b2cbf;
+  --purple: #7b2cbf;
+  --pink: #e5177e;
+  --orange: #e8590c;
+  --on-accent: #ffffff;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
+  --font-display: var(--font-comic), "Impact", sans-serif;
+
+  /* The older components were written for a dark site ("white text on
+     black"). Flipping Tailwind's white/black makes them ink on paper. */
+  --color-white: var(--foreground);
+  --color-black: var(--background);
+  --color-red-500: #c1121f;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-valorant-red: var(--valorant-red);
-  --color-valorant-dark: var(--background);
-  --color-valorant-light: var(--foreground);
-  --color-accent-green: var(--green);
-  --color-accent-blue: var(--cyan);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
@@ -41,136 +58,336 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 88px;
+  scroll-padding-top: 80px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  letter-spacing: 0;
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 ::selection {
-  background: rgba(255, 70, 85, 0.38);
-  color: var(--foreground);
+  background: var(--yellow);
+  color: var(--on-yellow);
 }
 
-.adventure-bg {
+/* Bangers has a single weight; ignore font-semibold & friends on it. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+/* Halftone dots, like cheap comic-book print. */
+.paper {
   background:
-    linear-gradient(120deg, rgba(255, 70, 85, 0.08), transparent 34%),
-    radial-gradient(
-      circle at 88% 12%,
-      rgba(0, 209, 255, 0.16),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at 14% 78%,
-      rgba(69, 245, 161, 0.12),
-      transparent 30%
-    ),
+    radial-gradient(circle, var(--dot) 1.1px, transparent 1.4px) 0 0 / 16px 16px,
     var(--background);
 }
 
-.valorant-grid {
-  background-image:
-    linear-gradient(rgba(245, 242, 236, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(245, 242, 236, 0.055) 1px, transparent 1px);
-  background-size: 42px 42px;
+@layer components {
+/* ---------- Comic building blocks ---------- */
+
+.comic-card {
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.comic-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.comic-hover:hover {
+  transform: translate(-2px, -2px) rotate(-0.4deg);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.comic-hover:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
-.scanlines {
+.comic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s;
+  cursor: pointer;
+}
+.comic-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.comic-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.comic-btn:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.comic-btn-yellow { background: var(--yellow); color: var(--on-yellow); }
+.comic-btn-red { background: var(--valorant-red); color: #fff; }
+.comic-btn-ink { background: var(--ink); color: #fff; }
+.comic-btn-green { background: #25d366; color: #141414; }
+.comic-btn-sm { min-height: 2.25rem; padding: 0 0.85rem; font-size: 0.875rem; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); }
+
+.comic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.1rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.comic-input {
+  display: block;
+  width: 100%;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0.55rem 0.8rem;
+  outline: none;
+  font-weight: 500;
+  transition: box-shadow 0.12s;
+}
+.comic-input:focus {
+  box-shadow: 4px 4px 0 var(--yellow), 4px 4px 0 2.5px var(--ink);
+}
+
+/* Section titles: ink letters with a yellow drop shadow. */
+.comic-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--foreground);
+  text-shadow: 3px 3px 0 var(--yellow), 5px 5px 0 var(--ink);
+}
+
+/* Highlighter-marker underline. */
+.marker {
+  background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%);
+  color: var(--on-yellow);
+  padding: 0 0.15em;
+}
+
+/* Speech bubble with a tail. */
+.speech {
+  position: relative;
+  display: inline-block;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 0.65rem 1rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.speech::before,
+.speech::after {
+  content: "";
+  position: absolute;
+  border-style: solid;
+}
+.speech::before {
+  left: 26px;
+  bottom: -17px;
+  border-width: 17px 16px 0 0;
+  border-color: var(--ink) transparent transparent transparent;
+}
+.speech::after {
+  left: 29.5px;
+  bottom: -11px;
+  border-width: 11px 10px 0 0;
+  border-color: var(--surface) transparent transparent transparent;
+}
+
+/* Same bubble, tail pointing up from the top-right (for dropdown hints). */
+.speech-up::before {
+  left: auto;
+  right: 26px;
+  bottom: auto;
+  top: -17px;
+  border-width: 0 16px 17px 0;
+  border-color: transparent transparent var(--ink) transparent;
+}
+.speech-up::after {
+  left: auto;
+  right: 29.5px;
+  bottom: auto;
+  top: -11px;
+  border-width: 0 10px 11px 0;
+  border-color: transparent transparent var(--surface) transparent;
+}
+
+/* Starburst sticker ("POW!"). The outline comes from stacked drop-shadows. */
+.burst {
   position: relative;
   isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+  color: var(--on-yellow);
+  filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink))
+    drop-shadow(0 -2px 0 var(--ink)) drop-shadow(3px 3px 0 var(--ink));
 }
-
-.scanlines::after {
-  pointer-events: none;
+.burst::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.025),
-    rgba(255, 255, 255, 0.025) 1px,
-    transparent 1px,
-    transparent 8px
-  );
-  mix-blend-mode: screen;
+  z-index: -1;
+  background: var(--burst-bg, var(--yellow));
+  clip-path: polygon(50.0% 0.0%, 58.0% 14.9%, 71.7% 5.0%, 72.4% 21.9%, 89.1% 18.8%, 82.4% 34.4%, 98.7% 38.9%, 86.0% 50.0%, 98.7% 61.1%, 82.4% 65.6%, 89.1% 81.2%, 72.4% 78.1%, 71.7% 95.0%, 58.0% 85.1%, 50.0% 100.0%, 42.0% 85.1%, 28.3% 95.0%, 27.6% 78.1%, 10.9% 81.2%, 17.6% 65.6%, 1.3% 61.1%, 14.0% 50.0%, 1.3% 38.9%, 17.6% 34.4%, 10.9% 18.8%, 27.6% 21.9%, 28.3% 5.0%, 42.0% 14.9%);
 }
 
+.halftone {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 18%, transparent) 1.3px, transparent 1.6px);
+  background-size: 9px 9px;
+}
+.halftone-soft {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--yellow) 50%, transparent) 1.4px, transparent 1.7px);
+  background-size: 10px 10px;
+}
+
+/* Little tag like "PANEL 03". */
+.panel-tag {
+  display: inline-block;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--yellow);
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  padding: 0.1rem 0.55rem;
+  border-radius: 6px;
+  transform: rotate(-2deg);
+}
+
+/* Scrolling caution-tape strip. */
+.tape {
+  border-block: 2.5px solid var(--ink);
+  background: var(--yellow);
+  color: var(--on-yellow);
+  overflow: hidden;
+}
+.tape-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.tape:hover .tape-track {
+  animation-play-state: paused;
+}
+}
+
+/* Cards used throughout the older components. */
 .theme-panel {
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  box-shadow: 0 22px 80px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(18px);
-}
-
-.theme-button {
-  min-height: 44px;
-  border: 1px solid rgba(245, 242, 236, 0.16);
-  background: rgba(245, 242, 236, 0.06);
-  color: var(--foreground);
-  transition:
-    transform 180ms ease,
-    border-color 180ms ease,
-    background-color 180ms ease;
-}
-
-.theme-button:hover,
-.theme-button:focus-visible {
-  border-color: rgba(255, 70, 85, 0.72);
-  background: rgba(255, 70, 85, 0.13);
-}
-
-.theme-button:active {
-  transform: translateY(1px);
+  border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(31, 29, 26, 0.04);
 }
 
 .theme-button-primary {
   min-height: 44px;
-  border: 1px solid rgba(255, 70, 85, 0.82);
-  background: linear-gradient(135deg, var(--valorant-red), #bf2f3d);
-  color: #fff7f7;
-  box-shadow: 0 14px 32px rgba(255, 70, 85, 0.2);
-  transition:
-    transform 180ms ease,
-    filter 180ms ease;
+  border: 1px solid var(--valorant-red);
+  background: var(--valorant-red);
+  color: var(--on-accent);
 }
 
-.theme-button-primary:hover,
-.theme-button-primary:focus-visible {
-  filter: brightness(1.08);
+.valorant-grid {
+  background-image: none;
 }
 
-.theme-button-primary:active {
-  transform: translateY(1px);
+/* ---------- Game overlay (NES-style dialog boxes) ---------- */
+/* Undo the Paper flip inside the game: white means white again. */
+.game-ui {
+  --color-white: #ffffff;
+  --color-black: #000000;
 }
 
-.text-balance {
-  text-wrap: balance;
+.font-pixel {
+  font-family: var(--font-pixel), monospace;
+  line-height: 1.5;
+}
+
+.pixel-box {
+  background: #0b0b1a;
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  box-shadow:
+    0 0 0 3px #0b0b1a,
+    inset 0 0 0 2px #0b0b1a,
+    inset 0 0 0 4px #3a3a5a;
+}
+
+/* Small motion for the interactive bits (CSS, since framer is stilled). */
+@keyframes eq {
+  0%, 100% { height: 25%; }
+  50% { height: 100%; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes pow {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(var(--r, -8deg)); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(var(--r, -8deg)); }
+  70% { opacity: 1; transform: translate(-50%, -60%) scale(1) rotate(var(--r, -8deg)); }
+  100% { opacity: 0; transform: translate(-50%, -85%) scale(0.9) rotate(var(--r, -8deg)); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-1deg); }
+  40% { transform: translateX(8px) rotate(1deg); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+/* ---------- Cursor cat (pixel sprite; see CursorCat.tsx) ---------- */
+@keyframes float-heart {
+  from { opacity: 1; transform: translateY(0) scale(0.8); }
+  to { opacity: 0; transform: translateY(-34px) scale(1.2); }
+}
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(14px, -26px) scale(1.15); }
+}
+
+@keyframes wobble {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes role-in {
+  from { opacity: 0; transform: translateY(0.4em); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
 }

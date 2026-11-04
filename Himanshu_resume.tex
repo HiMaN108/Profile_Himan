@@ -1,0 +1,321 @@
+%==============================================================
+%  Himanshu Maurya — One-Page Resume (Two-Column, Design Version)
+%  Layout adapted from Esha Kar's template
+%  Compile: pdflatex on Overleaf (default compiler)
+%
+%  USE THIS VERSION FOR: emailing recruiters, LinkedIn upload,
+%  your portfolio, referrals, printing.
+%  For job-portal uploads (Workday / Taleo / iCIMS), use the
+%  single-column file instead — two columns can scramble there.
+%==============================================================
+
+\documentclass[9pt, a4paper]{article}
+
+\usepackage[top=8mm, bottom=8mm, left=9mm, right=9mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cmap}                    % ATS: makes PDF text properly searchable
+\usepackage[activate=false]{microtype}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{multicol}
+\usepackage{parskip}
+\usepackage{paracol}
+\usepackage{hyperref}
+
+% ATS: correct glyph-to-unicode mapping so copy-paste/parsing is clean
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+%--------------------------------------------------------------
+% TUNING KNOBS — change these first if the page overflows
+%--------------------------------------------------------------
+\newcommand{\bodysize}{7.8pt}      % bullet font size  (try 7.5pt / 7.2pt)
+\newcommand{\bodyleading}{10.6pt}  % bullet line spacing (11pt spilled onto a blank 2nd page)
+
+%--------------------------------------------------------------
+% COLOURS
+%--------------------------------------------------------------
+\definecolor{darkgray}{HTML}{1A1A1A}
+\definecolor{medgray}{HTML}{555555}
+\definecolor{lightgray}{HTML}{999999}
+\definecolor{rulecol}{HTML}{BBBBBB}
+\definecolor{linkblue}{HTML}{0B57D0}   % readable blue for all links
+
+%--------------------------------------------------------------
+% HYPERLINKS + ATS ENHANCED PDF METADATA (some ATS read these fields)
+%--------------------------------------------------------------
+\hypersetup{
+  colorlinks=true,
+  urlcolor=linkblue,
+  linkcolor=linkblue,
+  pdftitle={Himanshu Maurya - Software Development Engineer (SDE I) and Full Stack Developer Resume},
+  pdfauthor={Himanshu Maurya},
+  pdfsubject={Software Development Engineer / Full Stack Developer / Web and Mobile Development},
+  pdfkeywords={Himanshu Maurya, SDE I, Software Development Engineer, Software Engineer, Full Stack Developer, Frontend Engineer, Backend Engineer, React, Next.js, Angular, React Native, Node.js, Nest.js, Laravel, PHP, Python, JavaScript, TypeScript, C++, SQL, PostgreSQL, MySQL, MongoDB, REST API, WebRTC, LiveKit, Amazon Chime SDK, Firebase, Flutter, Samsung Tizen, Razorpay, Delhivery API, Git, Data Structures, Algorithms, Computer Science},
+  pdfcreator={pdflatex},
+  pdfproducer={Overleaf PDF Engine},
+  pdfdisplaydoctitle=true
+}
+
+%--------------------------------------------------------------
+% GLOBAL
+%--------------------------------------------------------------
+\color{darkgray}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\pagestyle{empty}
+\sloppy
+\setlength{\emergencystretch}{2em}
+
+%--------------------------------------------------------------
+% SECTION STYLE — standard section names help ATS classification
+%--------------------------------------------------------------
+\titleformat{\section}
+  {\fontsize{6.8pt}{6.8pt}\selectfont\bfseries\MakeUppercase\ttfamily\color{darkgray}}
+  {}{0em}{}
+  [\vspace{1pt}{\color{rulecol}\hrule height 0.4pt}\vspace{3pt}]
+\titlespacing{\section}{0pt}{6pt}{2pt}
+
+%--------------------------------------------------------------
+% CUSTOM COMMANDS
+%--------------------------------------------------------------
+
+% Experience: Role, Company, Date
+\newcommand{\expheader}[3]{%
+  \textbf{\small #1} \\ % <-- Moves company name & dates to the line below
+  \textit{\small \textcolor{medgray}{#2}} %
+  \hfill {\fontsize{7pt}{7pt}\selectfont \ttfamily \textcolor{lightgray}{#3}} \\ %
+  \vspace{-2pt} %
+}
+
+% Sub-project under a job: Name + blue link
+\newcommand{\subproject}[2]{%
+  \vspace{2pt}%
+  {\fontsize{7.8pt}{7.8pt}\selectfont\textit{#1}}\enspace%
+  {\fontsize{7pt}{7pt}\selectfont\ttfamily\href{#2}{Live}}\\%
+  \vspace{-2pt}%
+}
+
+% Sub-project under a job: Name only (no live link)
+\newcommand{\subprojectnl}[1]{%
+  \vspace{2pt}%
+  {\fontsize{7.8pt}{7.8pt}\selectfont\textit{#1}}\\%
+  \vspace{0.5pt}%
+}
+
+% Project header: Name, sub-line, blue link
+\newcommand{\projheader}[3]{%
+  \textbf{\small #1}\\[0.5pt]
+  {\fontsize{7pt}{8pt}\selectfont\ttfamily\textcolor{medgray}{#2}}%
+  \enspace{\fontsize{7pt}{8pt}\selectfont\ttfamily\href{#3}{Live}}\\%
+  \vspace{0.5pt}%
+}
+
+% Project header: Name + plain sub-line tag (no link)
+\newcommand{\projheadernl}[2]{%
+  \textbf{\small #1}\\[0.5pt]
+  {\fontsize{7pt}{8pt}\selectfont\ttfamily\textcolor{medgray}{#2}}\\%
+  \vspace{0.5pt}%
+}
+
+% Skill category
+\newcommand{\skillcat}[2]{%
+  {\fontsize{6pt}{6pt}\selectfont\ttfamily\bfseries\textcolor{lightgray}{\MakeUppercase{#1}}}\\[-1pt]
+  {\fontsize{7.8pt}{9.5pt}\selectfont\textcolor{darkgray}{#2}}\vspace{3pt}%
+}
+
+% Tight bullet list
+\newenvironment{cvlist}{%
+  \begin{itemize}[
+    leftmargin=8pt,
+    itemsep=0pt,
+    parsep=0pt,
+    topsep=1pt,
+    label={\fontsize{6pt}{6pt}\selectfont\textbullet}
+  ]
+  \fontsize{\bodysize}{\bodyleading}\selectfont\color{medgray}
+}{%
+  \end{itemize}\vspace{1.5pt}%
+}
+
+%==============================================================
+\begin{document}
+%==============================================================
+
+%--------------------------------------------------------------
+% FULL-WIDTH HEADER
+%--------------------------------------------------------------
+\begin{center}
+  {\fontsize{20pt}{20pt}\selectfont\textbf{Himanshu Maurya}}\\[3pt]
+  {\fontsize{7pt}{7pt}\selectfont\ttfamily\textcolor{medgray}%
+    {Software Engineer \enspace|\enspace Full Stack Developer \enspace|\enspace React \enspace|\enspace Next.js \enspace|\enspace Angular \enspace|\enspace Node.js \enspace|\enspace Laravel}}\\[4pt]
+  {\fontsize{7pt}{9pt}\selectfont\ttfamily\textcolor{medgray}%
+    {Varanasi, India
+     \enspace\textbullet\enspace \href{mailto:him2000.maurya@gmail.com}{him2000.maurya@gmail.com}
+     \enspace\textbullet\enspace +91-8081534758
+     \enspace\textbullet\enspace \href{https://www.linkedin.com/in/himanshu-maurya-81a92b200/}{LinkedIn}
+     \enspace\textbullet\enspace \href{https://github.com/HiMaN108}{GitHub}
+     \enspace\textbullet\enspace \href{https://profile-himan.vercel.app/}{Portfolio}
+     \enspace\textbullet\enspace \href{https://leetcode.com/u/HiMaN810/}{LeetCode}
+     \enspace\textbullet\enspace \href{https://codeforces.com/profile/HiM69CoDe}{Codeforces}}}
+\end{center}
+
+\vspace{2pt}
+{\color{darkgray}\hrule height 0.8pt}
+\vspace{5pt}
+
+%--------------------------------------------------------------
+% FULL-WIDTH SUMMARY
+%--------------------------------------------------------------
+{\fontsize{7.9pt}{12.5pt}\selectfont\itshape\textcolor{medgray}{%
+Software Engineer with production experience across full-stack web, mobile, and Smart TV platforms.
+Builds with React, Next.js, Angular, Node.js, Nest.js, and Laravel against PostgreSQL, MySQL, and MongoDB.
+Shipped real-time systems at 99.9\% session reliability (Amazon Chime SDK, LiveKit, WebRTC, Firebase), payment and KYC flows
+that cut settlement cycles from 7 days to 3, and a live Samsung Tizen TV application. Background also spans IoT research
+and network security. Owns features end-to-end from REST API design to deployed UI.}}
+
+\vspace{5pt}
+{\color{rulecol}\hrule height 0.4pt}
+\vspace{4pt}
+
+%--------------------------------------------------------------
+% TWO-COLUMN BODY — Left 60% | Right 40%
+%--------------------------------------------------------------
+\setlength{\columnsep}{6mm}
+\columnratio{0.60}
+\begin{paracol}{2}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% LEFT COLUMN — WORK EXPERIENCE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Work Experience}
+
+%-- AscentSpark --
+\expheader{SDE I (Software Development Engineer I)}{AscentSpark Pvt. Ltd. (Remote)}{Nov 2025 -- Present}
+
+\subproject{Tutopia Web App — Ed-Tech Platform (1M+ downloads)}{https://web.tutopialearningapp.com/}
+\begin{cvlist}
+  \item Built end-to-end \textbf{subscription purchase and finance KYC verification} for tutor payouts and wallet operations using Next.js and Laravel REST APIs.
+  \item Delivered \textbf{Quick Live 1:1 tutoring sessions} powered by wallet transactions with a real-time booking and joining flow.
+  \item Integrated \textbf{Amazon Chime SDK} for large-scale live classrooms at 99.9\% session reliability, with raise-hand and moderation features.
+  \item Built raise-hand and screen-share requests on \textbf{Firebase Realtime Database} for instant student--teacher status sync.
+  \item Improved page performance \textbf{30\%} and cut redundant API calls \textbf{35\%} through TanStack Query caching.
+\end{cvlist}
+
+\subproject{SSEN Samsung TV — OTT Platform for Sports \& Football}{https://ssen.co/}
+\begin{cvlist}
+  \item Built a \textbf{React OTT application} for Samsung Tizen Smart TVs using Norigin Spatial Navigation for D-pad and remote focus control.
+  \item Integrated \textbf{live streaming pipelines} for football matches plus backend endpoints for match data and league standings.
+\end{cvlist}
+
+%-- Innovilla --
+\expheader{Software Developer Intern}{Innovilla Pvt. Ltd. (Varanasi, Onsite)}{Jun 2025 -- Oct 2025}
+
+\subproject{Sellio.in — Local-First E-Commerce Platform for Indian Sellers}{https://sellio.in/}
+\begin{cvlist}
+  \item Built full-stack features for a zero-commission seller platform with a Next.js frontend and \textbf{Laravel} REST APIs.
+  \item Integrated \textbf{Razorpay} payments and reworked seller payout timing, cutting the settlement cycle from \textbf{7 days to 3--4}.
+  \item Integrated the \textbf{Delhivery API} for warehouse creation, shipment tracking, pickup scheduling, and delivery charge calculation.
+  \item Shipped a QR-based seller registration flow and the full order-to-delivery pipeline; recognised on the official contributors page.
+\end{cvlist}
+
+\subprojectnl{Wish Delivery App — Android Delivery App with Live Tracking \& Relay System}
+\begin{cvlist}
+  \item Built a \textbf{Flutter} Android delivery app covering rider KYC onboarding, document verification, and approval workflow.
+  \item Integrated the \textbf{Google Maps API} and geolocation for live GPS rider tracking during deliveries.
+  \item Designed a zone-based routing system with relay handoff for cross-zone orders, reducing per-rider travel distance.
+\end{cvlist}
+
+%-- IIT BHU --
+\expheader{Product Research Intern}{IIT BHU — Dr. Hari Prabhat, CSE Dept.}{Dec 2024 -- Feb 2025}
+\begin{cvlist}
+  \item Proposed a \textbf{STEM wooden toy} using optical colour sensors to detect colour-coded commands, enabling screen-free coding for ages 5+.
+  \item Surveyed existing STEM products and sensor technology; proposed a dual-pathway model pairing colour-codes with block-based programming.
+\end{cvlist}
+
+%-- IIIT Kottayam --
+\expheader{Summer Research Intern}{IIIT Kottayam — Dr. Panchami V}{May 2023 -- Aug 2023}
+\begin{cvlist}
+  \item Built an \textbf{IoT smart irrigation system} on Raspberry Pi with Python, interfacing soil moisture, temperature, and humidity sensors.
+  \item Simulated the hardware in Proteus and streamed live sensor data to \textbf{ThingSpeak} for real-time visualisation.
+  \item Automated pump control from live moisture readings — 40\% faster decision-making and 50\% improved crop yield.
+\end{cvlist}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RIGHT COLUMN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\switchcolumn
+
+%--- PROJECTS ---
+\section{Projects}
+
+% Live site (ai.tutopia.in) is currently offline, so no "Live" link.
+\projheadernl{AI Spoken Learning}{Real-time AI Agent for Spoken English}
+\begin{cvlist}
+  \item Integrated the \textbf{LiveKit SDK} as the real-time communication layer, cutting join time 40\% versus the prior Chime-based approach.
+  \item Built the frontend for \textbf{live AI evaluation} — audio-level indicators, transcription display, and instant feedback scoring.
+  \item Implemented the full \textbf{session lifecycle}: room creation, participant join, AI agent connection, and graceful teardown.
+\end{cvlist}
+
+\projheadernl{DDoS Detection \& Mitigation System}{B.Tech Capstone}
+\begin{cvlist}
+  \item Simulated IP-based \textbf{DDoS attacks} with GoldenEye against a local Apache server to test network resilience.
+  \item Applied statistical analysis and \textbf{machine learning heuristics} to baseline traffic and flag anomalous spikes, monitored via Wireshark and Nagios.
+  \item Implemented filtering, rate limiting, and traffic shaping to block malicious requests while preserving legitimate service.
+\end{cvlist}
+
+% \projheader{Clearo}{RO Purifier Rental Website}{https://YOUR-CLEARO-LINK.com/}
+% \begin{cvlist}
+%   \item Built the static site for a subscription-based RO water purifier rental service — product pages, pricing plans, conversion-focused CTAs.
+%   \item Delivered fully responsive layouts across desktop, tablet, and mobile.
+% \end{cvlist}
+
+%--- SKILLS ---
+\section{Technical Skills}
+
+\skillcat{Languages}{JavaScript, TypeScript, C++, PHP, Python, SQL}
+
+\skillcat{Frontend}{React.js, Next.js, Angular, Tailwind CSS, Three.js, Framer Motion, TanStack Query}
+
+\skillcat{Backend \& Databases}{Node.js, Nest.js, Laravel, REST APIs, Authentication, PostgreSQL, MySQL, MongoDB}
+
+\skillcat{Real-time \& Media}{Amazon Chime SDK, LiveKit, WebRTC, Firebase Realtime Database}
+
+\skillcat{Mobile \& Smart TV}{React Native, Flutter, Samsung Tizen, Norigin Spatial Navigation}
+
+\skillcat{Integrations \& Tools}{Razorpay, Delhivery API, Google Maps API, Git, GitHub, Postman, Figma, Wireshark, Nagios, Proteus, ThingSpeak}
+
+\skillcat{Core CS}{Data Structures, Algorithms, Operating Systems, Computer Networks, Object-Oriented Programming}
+
+%--- EDUCATION ---
+\section{Education}
+
+{\small\textbf{B.Tech — Information Technology}}\\
+{\fontsize{7.5pt}{7.5pt}\selectfont\textcolor{medgray}{UIET, Kanpur \enspace|\enspace 2020 -- 2024}}
+
+\vspace{3pt}
+
+{\small\textbf{Higher Secondary (12th)}}\\
+{\fontsize{7.5pt}{7.5pt}\selectfont\textcolor{medgray}{Mahatma JF Public School \enspace|\enspace 2019 \enspace|\enspace 74\%}}
+
+\vspace{3pt}
+
+{\small\textbf{Secondary (10th)}}\\
+{\fontsize{7.5pt}{7.5pt}\selectfont\textcolor{medgray}{Mahatma JF Public School \enspace|\enspace 2017 \enspace|\enspace 9.4 CGPA}}
+
+%--- ACHIEVEMENTS ---
+\section{Achievements}
+
+\begin{cvlist}
+ \item Recognised on the official \href{https://sellio.in/contributors-hub}{Sellio.in Contributors Hub} for platform contributions.
+  % \item Shipped a \textbf{live Samsung Tizen TV app} to production for an OTT sports platform.
+  % \item Active on \textbf{LeetCode and Codeforces} — regular DSA problem solving.
+\end{cvlist}
+
+\end{paracol}
+
+\end{document}

@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { escapeHtml, isEmail } from "@/lib/escapeHtml";
+import { comicEmail, theme } from "@/lib/emailTemplate";
 
 export async function POST(req: Request) {
   try {
-    const { idea, email, difficulty } = await req.json();
+    const { idea, email, difficulty: rawDifficulty } = await req.json();
+    if (!idea || !isEmail(email)) {
+      return NextResponse.json({ error: "Missing idea or invalid email" }, { status: 400 });
+    }
+    const difficulty = String(rawDifficulty ?? "normal").slice(0, 20);
+    const safe = { idea: escapeHtml(idea), email: escapeHtml(email), difficulty: escapeHtml(difficulty.toUpperCase()) };
 
-    // Use environment variables for security
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
@@ -17,49 +23,37 @@ export async function POST(req: Request) {
     const protocol = req.headers.get("x-forwarded-proto") || "http";
     const host = req.headers.get("host");
     const baseUrl = `${protocol}://${host}`;
+    const q = (status: string) =>
+      `${baseUrl}/api/challenge/respond?${new URLSearchParams({ status, email, ...(status === "accepted" ? { difficulty } : {}) })}`;
+    const acceptUrl = q("accepted");
+    const declineUrl = q("declined");
 
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
+    const html = comicEmail({
+      kicker: "Challenge me",
+      title: "Someone challenged you!",
+      sticker: "FIGHT!",
+      stickerColor: theme.tintPink,
+      introHtml: "A visitor sent a build challenge from your portfolio. Accept or decline below and they’ll get an email straight away.",
+      rows: [
+        ["From", `<a href="mailto:${safe.email}" style="color:${theme.blue};text-decoration:none;">${safe.email}</a>`],
+        ["Level", `<span style="background:${theme.yellow};padding:1px 8px;border:2px solid ${theme.ink};border-radius:999px;">${safe.difficulty}</span>`],
+      ],
+      bubble: { label: "The challenge", html: safe.idea, tint: theme.tintGreen },
+      buttons: [
+        { label: "Accept challenge ✓", href: escapeHtml(acceptUrl), tone: "yellow" },
+        { label: "Decline", href: escapeHtml(declineUrl), tone: "plain" },
+      ],
+      footerHtml: "Clicking a button emails the sender your answer.",
+    });
+
+    await transporter.sendMail({
+      from: `"Portfolio" <${process.env.EMAIL_USER}>`,
       to: "him2000.maurya@gmail.com",
-      subject: `[MISSION INTEL] New Challenge from ${email}`,
-      text: `
-MISSION INTEL RECEIVED
-===============================
-SENDER: ${email}
-OPERATIONAL LEVEL: ${difficulty.toUpperCase()}
-
-MISSION BRIEF:
-${idea}
-
-===============================
-RESPOND TO MISSION:
-ACCEPT: ${baseUrl}/api/challenge/respond?status=accepted&email=${email}&difficulty=${difficulty}
-DECLINE: ${baseUrl}/api/challenge/respond?status=declined&email=${email}
-      `,
-      html: `
-        <div style="font-family: monospace; background: #0f1923; color: #ece8e1; padding: 30px; border: 1px solid #ff465533;">
-          <h2 style="color: #ff4655; margin-top: 0; letter-spacing: 2px;">// MISSION_INTEL_RECEIVED</h2>
-          <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 4px; margin: 20px 0;">
-            <p style="margin: 5px 0;"><strong>SENDER:</strong> ${email}</p>
-            <p style="margin: 5px 0;"><strong>LEVEL:</strong> ${difficulty.toUpperCase()}</p>
-          </div>
-          <p style="white-space: pre-wrap; line-height: 1.6; color: #808080; border-left: 2px solid #ff4655; padding-left: 20px;">${idea}</p>
-          
-          <div style="margin-top: 40px; display: flex; gap: 10px;">
-            <a href="${baseUrl}/api/challenge/respond?status=accepted&email=${email}&difficulty=${difficulty}" 
-               style="background: #ff4655; color: white; padding: 12px 25px; text-decoration: none; font-weight: bold; border-radius: 2px; text-transform: uppercase; font-size: 12px;">
-               Accept Challenge
-            </a>
-            <a href="${baseUrl}/api/challenge/respond?status=declined&email=${email}" 
-               style="background: #ffffff10; color: #808080; padding: 12px 25px; text-decoration: none; font-weight: bold; border-radius: 2px; text-transform: uppercase; font-size: 12px; margin-left: 10px; border: 1px solid #ffffff20;">
-               Decline
-            </a>
-          </div>
-        </div>
-      `,
-    };
-
-    await transporter.sendMail(mailOptions);
+      replyTo: email,
+      subject: `🥊 New ${difficulty.toUpperCase()} challenge from ${email}`,
+      text: `New challenge from ${email}\nLevel: ${difficulty.toUpperCase()}\n\n${idea}\n\nAccept: ${acceptUrl}\nDecline: ${declineUrl}`,
+      html,
+    });
 
     return NextResponse.json({ success: true });
   } catch (error) {

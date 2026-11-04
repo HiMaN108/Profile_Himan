@@ -25,7 +25,7 @@ export default function ScrollStory() {
   const [hoveredIndex, setHoveredIndex] = useState<number>(0);
 
   return (
-    <section className="mx-auto mt-20 max-w-5xl px-4 sm:px-6">
+    <section className="mx-auto mt-20 max-w-5xl">
       <div className="mb-10 text-center">
         <p className="font-mono text-xs uppercase tracking-widest text-[var(--valorant-red)]">
           // Storyline

@@ -305,11 +305,22 @@ function SceneContent({
   );
 }
 
+/** three.js can't parse `var(--x)`; read the computed CSS value instead. */
+function useResolvedColor(color: string) {
+  return useMemo(() => {
+    const match = color.match(/^var\((--[\w-]+)\)$/);
+    if (!match || typeof document === "undefined") return match ? "#00d1ff" : color;
+    const value = getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim();
+    return value || "#00d1ff";
+  }, [color]);
+}
+
 export default function UserAvatar3D({
-  accent = "#00d1ff",
+  accent: accentInput = "#00d1ff",
   signal = "Neural Core",
   mode = "Builder Mode",
 }: UserAvatar3DProps) {
+  const accent = useResolvedColor(accentInput);
   const pointer = useRef<PointerState>({
     lastMove: 0,
     position: new THREE.Vector2(0, 0),
@@ -366,7 +377,7 @@ export default function UserAvatar3D({
 
       <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 border-t border-white/10 pt-3 font-mono text-[0.68rem] uppercase tracking-[0.18em] text-[var(--muted)]">
         <span>Cursor linked</span>
-        <span style={{ color: accent }}>{mode}</span>
+        <span style={{ color: accentInput }}>{mode}</span>
       </div>
     </div>
   );

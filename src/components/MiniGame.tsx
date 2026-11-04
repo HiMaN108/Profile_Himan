@@ -127,7 +127,7 @@ export default function MiniGame() {
           </div>
           <Link
             className="theme-button-primary inline-flex items-center justify-center rounded-md px-4 text-sm font-bold"
-            href="/work#resume"
+            href="/#resume"
           >
             Open Resume Brief
           </Link>

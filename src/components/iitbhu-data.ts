@@ -18,6 +18,8 @@ export const iitBhuCompany: Company = {
   role: "Product Research Intern",
   isCurrent: false,
   workMode: "onsite",
+  start: "2024-12",
+  end: "2025-02",
   missions: [
     {
       id: "stem-toy",

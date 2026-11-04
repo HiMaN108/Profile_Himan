@@ -15,6 +15,8 @@ export const iiitKottayamCompany: Company = {
   role: "Summer Research Intern",
   isCurrent: false,
   workMode: "hybrid",
+  start: "2023-05",
+  end: "2023-08",
   missions: [
     {
       id: "smart-irrigation",

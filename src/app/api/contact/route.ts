@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { escapeHtml, isEmail } from "@/lib/escapeHtml";
+import { comicEmail, theme } from "@/lib/emailTemplate";
 
 export async function POST(req: Request) {
   try {
@@ -8,6 +10,17 @@ export async function POST(req: Request) {
     if (!name || !email || !message) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
+    if (!isEmail(email)) {
+      return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+    }
+
+    // Everything the visitor typed is escaped before it goes into the HTML email.
+    const safe = {
+      name: escapeHtml(name),
+      email: escapeHtml(email),
+      subject: escapeHtml(subject || "Just saying hi"),
+      message: escapeHtml(message),
+    };
 
     const transporter = nodemailer.createTransport({
       service: "gmail",
@@ -17,48 +30,32 @@ export async function POST(req: Request) {
       },
     });
 
-    const htmlTemplate = `
-      <div style="font-family: 'Courier New', Courier, monospace; background-color: #111; color: #fff; padding: 40px; border: 1px solid #333;">
-        <div style="border-left: 4px solid #ff4655; padding-left: 20px; margin-bottom: 30px;">
-          <h2 style="color: #ff4655; margin: 0; text-transform: uppercase; letter-spacing: 2px;">Incoming Transmission</h2>
-          <p style="color: #888; font-size: 12px; margin-top: 5px; text-transform: uppercase;">Source: Portfolio Connection Hub</p>
-        </div>
-        
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
-          <tr>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #888; width: 100px; text-transform: uppercase; font-size: 12px;">Codename</td>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333; font-weight: bold;">${name}</td>
-          </tr>
-          <tr>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #888; text-transform: uppercase; font-size: 12px;">Return Link</td>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333;"><a href="mailto:${email}" style="color: #00e5ff; text-decoration: none;">${email}</a></td>
-          </tr>
-          <tr>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #888; text-transform: uppercase; font-size: 12px;">Subject</td>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333;">${subject || "Mission Proposal"}</td>
-          </tr>
-        </table>
+    const sentAt = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
-        <div style="background-color: #000; padding: 20px; border: 1px solid #333; border-radius: 2px;">
-          <p style="color: #888; font-size: 12px; margin-top: 0; margin-bottom: 15px; text-transform: uppercase; border-bottom: 1px solid #333; padding-bottom: 10px;">Intel / Payload</p>
-          <div style="line-height: 1.6; white-space: pre-wrap;">${message}</div>
-        </div>
+    const html = comicEmail({
+      kicker: "Contact form",
+      title: "New message!",
+      sticker: "SAY HI!",
+      introHtml: `<strong>${safe.name}</strong> sent you a message from your portfolio. Hit reply to answer them directly.`,
+      rows: [
+        ["From", safe.name],
+        ["Email", `<a href="mailto:${safe.email}" style="color:${theme.blue};text-decoration:none;">${safe.email}</a>`],
+        ["Subject", safe.subject],
+        ["Sent", `${escapeHtml(sentAt)} IST`],
+      ],
+      bubble: { label: "What they said", html: safe.message },
+      buttons: [{ label: `Reply to ${safe.name} →`, href: `mailto:${safe.email}?subject=${encodeURIComponent(`Re: ${subject || "your message"}`)}` }],
+      footerHtml: "Sent from the “Send a message” form on your portfolio.",
+    });
 
-        <div style="margin-top: 40px; font-size: 10px; color: #555; text-transform: uppercase; text-align: center;">
-          <p>End of transmission // Encrypted Channel</p>
-        </div>
-      </div>
-    `;
-
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
+    await transporter.sendMail({
+      from: `"Portfolio" <${process.env.EMAIL_USER}>`,
       to: process.env.EMAIL_USER, // Send to yourself
       replyTo: email,
-      subject: `[UPLINK] ${subject || "Mission Proposal"} // ${name}`,
-      html: htmlTemplate,
-    };
-
-    await transporter.sendMail(mailOptions);
+      subject: `💬 ${subject || "New message"} — from ${name}`,
+      text: `New message from ${name} <${email}>\nSubject: ${subject || "-"}\n\n${message}`,
+      html,
+    });
 
     return NextResponse.json({ success: true });
   } catch (error) {

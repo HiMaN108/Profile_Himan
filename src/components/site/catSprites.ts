@@ -1,0 +1,147 @@
+/**
+ * Original 12×12 pixel-art cat (drawn for this site): a small, side-profile
+ * orange tabby in the spirit of classic desktop cats. Every frame faces RIGHT;
+ * the renderer mirrors it when the cat faces left.
+ *
+ * Legend:  .  transparent   k  outline   o  fur   d  tabby stripe
+ *          w  white         p  nose      r  open mouth
+ */
+export const GRID = 12;
+
+export type Frame = string[];
+
+export const frames = {
+  walkA: [
+    "............",
+    "............",
+    "........k.k.",
+    ".k.....kokok",
+    ".k.....koook",
+    "..k....kokop",
+    "..kkkkkkoowk",
+    "..kodododokk",
+    "..kooooowwk.",
+    "...kkkkkkk..",
+    "...k.k.k.k..",
+    "...k.k.k.k..",
+  ],
+  walkB: [
+    "............",
+    "............",
+    "........k.k.",
+    ".k.....kokok",
+    ".k.....koook",
+    "..k....kokop",
+    "..kkkkkkoowk",
+    "..kodododokk",
+    "..kooooowwk.",
+    "...kkkkkkk..",
+    "...kk...kk..",
+    "..k..k.k..k.",
+  ],
+  sit: [
+    "............",
+    "......k.k...",
+    ".....kokok..",
+    ".....kooook.",
+    ".....kookowp",
+    ".....kooowk.",
+    "....kodook..",
+    "...kododwk..",
+    "...koodowk..",
+    "k.kodooowk..",
+    "kokoooowwk..",
+    "kkkkkkkkkk..",
+  ],
+  blink: [
+    "............",
+    "......k.k...",
+    ".....kokok..",
+    ".....kooook.",
+    ".....koodowp",
+    ".....kooowk.",
+    "....kodook..",
+    "...kododwk..",
+    "...koodowk..",
+    "k.kodooowk..",
+    "kokoooowwk..",
+    "kkkkkkkkkk..",
+  ],
+  alert: [
+    "............",
+    "......k.k...",
+    ".....kokok..",
+    ".....kooook.",
+    ".....kookowp",
+    ".....kooowk.",
+    "....kodook..",
+    "...kododwk..",
+    "...koodowk..",
+    "k.kodooowk..",
+    "kokoooowwk..",
+    "kkkkkkkkkk..",
+  ],
+  happy: [
+    "............",
+    "......k.k...",
+    ".....kokok..",
+    ".....kooook.",
+    ".....koodowp",
+    ".....kooowk.",
+    "....kodook..",
+    "...kododwk..",
+    "...koodowk..",
+    "k.kodooowk..",
+    "kokoooowwk..",
+    "kkkkkkkkkk..",
+  ],
+  angry: [
+    "............",
+    "......k.k...",
+    ".k...kokok..",
+    ".k...kooook.",
+    ".k...kookorp",
+    ".k...koorrk.",
+    ".k..kodook..",
+    ".k.kododwk..",
+    ".k.koodowk..",
+    ".kkodooowk..",
+    "..koooowwk..",
+    "..kkkkkkkk..",
+  ],
+  yawn: [
+    "............",
+    "......k.k...",
+    ".....kokok..",
+    ".....kooook.",
+    ".....koodorp",
+    ".....kooork.",
+    "....kodook..",
+    "...kododwk..",
+    "...koodowk..",
+    "k.kodooowk..",
+    "kokoooowwk..",
+    "kkkkkkkkkk..",
+  ],
+  sleep: [
+    "............",
+    "............",
+    "............",
+    "............",
+    "............",
+    "............",
+    "............",
+    "..k.k.......",
+    ".kokokkkkk..",
+    ".kooododook.",
+    ".kdooooooook",
+    "kkkkkkkkkkk.",
+  ],
+} satisfies Record<string, Frame>;
+
+export type FrameName = keyof typeof frames;
+
+export const palettes = {
+  normal: { k: "#2a1a10", o: "#e39a52", d: "#b5652a", w: "#f6ead8", p: "#e88d8d", r: "#7a1f1f" },
+  angry: { k: "#2a1a10", o: "#e8734a", d: "#a8401f", w: "#f6ead8", p: "#e88d8d", r: "#5c0f0f" },
+};
