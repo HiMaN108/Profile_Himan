@@ -33,7 +33,7 @@
 % TUNING KNOBS — change these first if the page overflows
 %--------------------------------------------------------------
 \newcommand{\bodysize}{7.8pt}      % bullet font size  (try 7.5pt / 7.2pt)
-\newcommand{\bodyleading}{10.6pt}  % bullet line spacing (11pt spilled onto a blank 2nd page)
+\newcommand{\bodyleading}{11pt}    % bullet line spacing (try 10.5pt / 10pt)
 
 %--------------------------------------------------------------
 % COLOURS
@@ -51,10 +51,10 @@
   colorlinks=true,
   urlcolor=linkblue,
   linkcolor=linkblue,
-  pdftitle={Himanshu Maurya - Software Development Engineer (SDE I) and Full Stack Developer Resume},
+  pdftitle={Himanshu Maurya - Software Development Engineer (SDE I) & Full Stack Developer Resume},
   pdfauthor={Himanshu Maurya},
-  pdfsubject={Software Development Engineer / Full Stack Developer / Web and Mobile Development},
-  pdfkeywords={Himanshu Maurya, SDE I, Software Development Engineer, Software Engineer, Full Stack Developer, Frontend Engineer, Backend Engineer, React, Next.js, Angular, React Native, Node.js, Nest.js, Laravel, PHP, Python, JavaScript, TypeScript, C++, SQL, PostgreSQL, MySQL, MongoDB, REST API, WebRTC, LiveKit, Amazon Chime SDK, Firebase, Flutter, Samsung Tizen, Razorpay, Delhivery API, Git, Data Structures, Algorithms, Computer Science},
+  pdfsubject={Software Development Engineer / Full Stack Developer / Web & Mobile Development},
+  pdfkeywords={Himanshu Maurya, SDE I, Software Development Engineer, Software Engineer, Full Stack Developer, Frontend Engineer, Backend Engineer, React, Next.js, Angular, React Native, Node.js, Nest.js, Laravel, PHP, Python, JavaScript, TypeScript, C++, SQL, PostgreSQL, MySQL, MongoDB, REST API, WebRTC, LiveKit, Amazon Chime SDK, Firebase, Flutter, Samsung Tizen, Razorpay, Delhivery API, Git, Data Structures, Algorithms, Computer Science, AI-Assisted Development, Claude Code, GitHub Copilot, Hardware Integration, Sensor Integration, Real-time Systems, Code Review, CI/CD},
   pdfcreator={pdflatex},
   pdfproducer={Overleaf PDF Engine},
   pdfdisplaydoctitle=true
@@ -83,48 +83,37 @@
 % CUSTOM COMMANDS
 %--------------------------------------------------------------
 
+% Stretchy gap between blocks: spreads each column to fill the page exactly
+\newcommand{\blockgap}{\par\vspace{3pt plus 1fill}\kern0pt\csname @minipagefalse\endcsname}
+
 % Experience: Role, Company, Date
 \newcommand{\expheader}[3]{%
-  \textbf{\small #1} \\ % <-- Moves company name & dates to the line below
-  \textit{\small \textcolor{medgray}{#2}} %
-  \hfill {\fontsize{7pt}{7pt}\selectfont \ttfamily \textcolor{lightgray}{#3}} \\ %
-  \vspace{-2pt} %
+  \leavevmode{\small\textbf{#1}}\par
+  {\small\textit{\textcolor{medgray}{#2}}\hfill{\fontsize{7pt}{7pt}\selectfont\ttfamily\textcolor{medgray}{#3}}}\par
 }
 
 % Sub-project under a job: Name + blue link
 \newcommand{\subproject}[2]{%
   \vspace{2pt}%
-  {\fontsize{7.8pt}{7.8pt}\selectfont\textit{#1}}\enspace%
-  {\fontsize{7pt}{7pt}\selectfont\ttfamily\href{#2}{Live}}\\%
-  \vspace{-2pt}%
+  {\fontsize{7.8pt}{9.5pt}\selectfont\textit{#1}\enspace{\fontsize{7pt}{7pt}\selectfont\ttfamily\href{#2}{Live}}\par}%
 }
 
 % Sub-project under a job: Name only (no live link)
 \newcommand{\subprojectnl}[1]{%
   \vspace{2pt}%
-  {\fontsize{7.8pt}{7.8pt}\selectfont\textit{#1}}\\%
-  \vspace{0.5pt}%
+  {\fontsize{7.8pt}{9.5pt}\selectfont\textit{#1}\par}%
 }
 
-% Project header: Name, sub-line, blue link
+% Project header: Name, sub-line, links (leave the third argument empty for none)
 \newcommand{\projheader}[3]{%
-  \textbf{\small #1}\\[0.5pt]
-  {\fontsize{7pt}{8pt}\selectfont\ttfamily\textcolor{medgray}{#2}}%
-  \enspace{\fontsize{7pt}{8pt}\selectfont\ttfamily\href{#3}{Live}}\\%
-  \vspace{0.5pt}%
-}
-
-% Project header: Name + plain sub-line tag (no link)
-\newcommand{\projheadernl}[2]{%
-  \textbf{\small #1}\\[0.5pt]
-  {\fontsize{7pt}{8pt}\selectfont\ttfamily\textcolor{medgray}{#2}}\\%
-  \vspace{0.5pt}%
+  \leavevmode{\small\textbf{#1}\hfill{\fontsize{7pt}{7pt}\selectfont\ttfamily #3}\par}%
+  {\fontsize{7.8pt}{9.5pt}\selectfont\textit{\textcolor{medgray}{#2}}\par}%
 }
 
 % Skill category
 \newcommand{\skillcat}[2]{%
-  {\fontsize{6pt}{6pt}\selectfont\ttfamily\bfseries\textcolor{lightgray}{\MakeUppercase{#1}}}\\[-1pt]
-  {\fontsize{7.8pt}{9.5pt}\selectfont\textcolor{darkgray}{#2}}\vspace{3pt}%
+  \leavevmode{\fontsize{6pt}{7.5pt}\selectfont\ttfamily\bfseries\textcolor{medgray}{\MakeUppercase{#1}}\par}%
+  {\fontsize{7.8pt}{9.5pt}\selectfont\raggedright\textcolor{darkgray}{#2}\par}%
 }
 
 % Tight bullet list
@@ -133,12 +122,13 @@
     leftmargin=8pt,
     itemsep=0pt,
     parsep=0pt,
+    partopsep=0pt,
     topsep=1pt,
     label={\fontsize{6pt}{6pt}\selectfont\textbullet}
   ]
   \fontsize{\bodysize}{\bodyleading}\selectfont\color{medgray}
 }{%
-  \end{itemize}\vspace{1.5pt}%
+  \end{itemize}%
 }
 
 %==============================================================
@@ -151,16 +141,17 @@
 \begin{center}
   {\fontsize{20pt}{20pt}\selectfont\textbf{Himanshu Maurya}}\\[3pt]
   {\fontsize{7pt}{7pt}\selectfont\ttfamily\textcolor{medgray}%
-    {Software Engineer \enspace|\enspace Full Stack Developer \enspace|\enspace React \enspace|\enspace Next.js \enspace|\enspace Angular \enspace|\enspace Node.js \enspace|\enspace Laravel}}\\[4pt]
+    {Software Engineer \enspace|\enspace Full Stack Developer \enspace|\enspace React \enspace|\enspace Node.js \enspace|\enspace TypeScript \enspace|\enspace Next.js \enspace|\enspace Laravel \enspace|\enspace Voice AI}}\\[4pt]
   {\fontsize{7pt}{9pt}\selectfont\ttfamily\textcolor{medgray}%
-    {Varanasi, India
+    {Kolkata, India
      \enspace\textbullet\enspace \href{mailto:him2000.maurya@gmail.com}{him2000.maurya@gmail.com}
      \enspace\textbullet\enspace +91-8081534758
      \enspace\textbullet\enspace \href{https://www.linkedin.com/in/himanshu-maurya-81a92b200/}{LinkedIn}
      \enspace\textbullet\enspace \href{https://github.com/HiMaN108}{GitHub}
      \enspace\textbullet\enspace \href{https://profile-himan.vercel.app/}{Portfolio}
      \enspace\textbullet\enspace \href{https://leetcode.com/u/HiMaN810/}{LeetCode}
-     \enspace\textbullet\enspace \href{https://codeforces.com/profile/HiM69CoDe}{Codeforces}}}
+     \enspace\textbullet\enspace \href{https://codeforces.com/profile/HiM69CoDe}{Codeforces}
+          \enspace\textbullet\enspace \href{https://drive.google.com/file/d/1_yqD-tIJpfJNL9LVKHAY4hzk3-EH4ZhH/view?usp=sharing}{Drive}}}
 \end{center}
 
 \vspace{2pt}
@@ -170,26 +161,30 @@
 %--------------------------------------------------------------
 % FULL-WIDTH SUMMARY
 %--------------------------------------------------------------
-{\fontsize{7.9pt}{12.5pt}\selectfont\itshape\textcolor{medgray}{%
-Software Engineer with production experience across full-stack web, mobile, and Smart TV platforms.
+{\fontsize{7.9pt}{11.5pt}\selectfont\itshape\textcolor{medgray}{%
+Software Engineer with production experience across full-stack web, mobile, and Smart TV platforms, and a Top 500 finalist in the India Runs on Voice hackathon.
 Builds with React, Next.js, Angular, Node.js, Nest.js, and Laravel against PostgreSQL, MySQL, and MongoDB.
-Shipped real-time systems at 99.9\% session reliability (Amazon Chime SDK, LiveKit, WebRTC, Firebase), payment and KYC flows
-that cut settlement cycles from 7 days to 3, and a live Samsung Tizen TV application. Background also spans IoT research
-and network security. Owns features end-to-end from REST API design to deployed UI.}}
+Shipped real-time classrooms at 99.9\% session reliability, payment and KYC flows, a seller payout cycle cut from 7 days to 3--4, a Samsung Tizen TV app,
+and a voice AI agent that phones suppliers in seven languages. Background also spans IoT research and network security.
+Uses AI coding tools (Claude Code, Codex, GitHub Copilot) daily, reviewing and testing every change before it ships.}\par}
 
 \vspace{5pt}
 {\color{rulecol}\hrule height 0.4pt}
 \vspace{4pt}
 
 %--------------------------------------------------------------
-% TWO-COLUMN BODY — Left 60% | Right 40%
+% TWO-COLUMN BODY — Left 60%  Right 40%
+% Both columns are stretched to the bottom margin by \blockgap.
+% If the page overflows, shorten a bullet or lower \bodyleading.
 %--------------------------------------------------------------
-\setlength{\columnsep}{6mm}
-\columnratio{0.60}
-\begin{paracol}{2}
+\newlength{\colheight}
+\setlength{\colheight}{\dimexpr\textheight-\pagetotal-10pt\relax}
+\noindent
+\begin{minipage}[t][\colheight][s]{0.585\textwidth}
+\setlength{\parskip}{0pt}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% LEFT COLUMN — WORK EXPERIENCE
+% LEFT COLUMN — EXPERIENCE + PROJECTS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Work Experience}
@@ -206,11 +201,18 @@ and network security. Owns features end-to-end from REST API design to deployed 
   \item Improved page performance \textbf{30\%} and cut redundant API calls \textbf{35\%} through TanStack Query caching.
 \end{cvlist}
 
+\subprojectnl{AI Spoken Learning — Real-time AI Agent for Spoken English}
+\begin{cvlist}
+  \item Integrated the \textbf{LiveKit SDK} as the real-time communication layer, cutting join time \textbf{40\%} versus the prior Chime-based approach.
+  \item Built the frontend for \textbf{live AI evaluation} — audio-level indicators, transcription display, and instant feedback scoring.
+\end{cvlist}
+
 \subproject{SSEN Samsung TV — OTT Platform for Sports \& Football}{https://ssen.co/}
 \begin{cvlist}
   \item Built a \textbf{React OTT application} for Samsung Tizen Smart TVs using Norigin Spatial Navigation for D-pad and remote focus control.
-  \item Integrated \textbf{live streaming pipelines} for football matches plus backend endpoints for match data and league standings.
+  \item Integrated live streaming pipelines for football matches with backend endpoints for match data and league standings.
 \end{cvlist}
+\blockgap
 
 %-- Innovilla --
 \expheader{Software Developer Intern}{Innovilla Pvt. Ltd. (Varanasi, Onsite)}{Jun 2025 -- Oct 2025}
@@ -220,102 +222,117 @@ and network security. Owns features end-to-end from REST API design to deployed 
   \item Built full-stack features for a zero-commission seller platform with a Next.js frontend and \textbf{Laravel} REST APIs.
   \item Integrated \textbf{Razorpay} payments and reworked seller payout timing, cutting the settlement cycle from \textbf{7 days to 3--4}.
   \item Integrated the \textbf{Delhivery API} for warehouse creation, shipment tracking, pickup scheduling, and delivery charge calculation.
-  \item Shipped a QR-based seller registration flow and the full order-to-delivery pipeline; recognised on the official contributors page.
+  \item Shipped a QR-based seller registration flow and the full order-to-delivery pipeline.
 \end{cvlist}
-
-\subprojectnl{Wish Delivery App — Android Delivery App with Live Tracking \& Relay System}
-\begin{cvlist}
-  \item Built a \textbf{Flutter} Android delivery app covering rider KYC onboarding, document verification, and approval workflow.
-  \item Integrated the \textbf{Google Maps API} and geolocation for live GPS rider tracking during deliveries.
-  \item Designed a zone-based routing system with relay handoff for cross-zone orders, reducing per-rider travel distance.
-\end{cvlist}
+\blockgap
 
 %-- IIT BHU --
 \expheader{Product Research Intern}{IIT BHU — Dr. Hari Prabhat, CSE Dept.}{Dec 2024 -- Feb 2025}
 \begin{cvlist}
   \item Proposed a \textbf{STEM wooden toy} using optical colour sensors to detect colour-coded commands, enabling screen-free coding for ages 5+.
-  \item Surveyed existing STEM products and sensor technology; proposed a dual-pathway model pairing colour-codes with block-based programming.
 \end{cvlist}
+\blockgap
 
 %-- IIIT Kottayam --
 \expheader{Summer Research Intern}{IIIT Kottayam — Dr. Panchami V}{May 2023 -- Aug 2023}
 \begin{cvlist}
   \item Built an \textbf{IoT smart irrigation system} on Raspberry Pi with Python, interfacing soil moisture, temperature, and humidity sensors.
   \item Simulated the hardware in Proteus and streamed live sensor data to \textbf{ThingSpeak} for real-time visualisation.
-  \item Automated pump control from live moisture readings — 40\% faster decision-making and 50\% improved crop yield.
 \end{cvlist}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% RIGHT COLUMN
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\switchcolumn
+\blockgap
 
 %--- PROJECTS ---
 \section{Projects}
 
-% Live site (ai.tutopia.in) is currently offline, so no "Live" link.
-\projheadernl{AI Spoken Learning}{Real-time AI Agent for Spoken English}
+\projheader{Supplier Chaser}{Voice AI that phones suppliers for small Indian manufacturers — team of two}{\href{https://youtu.be/7Q1gH7WZqeY}{Demo}\enspace|\enspace\href{https://github.com/HiMaN108/supplier-chaser}{Code}}
 \begin{cvlist}
-  \item Integrated the \textbf{LiveKit SDK} as the real-time communication layer, cutting join time 40\% versus the prior Chime-based approach.
-  \item Built the frontend for \textbf{live AI evaluation} — audio-level indicators, transcription display, and instant feedback scoring.
-  \item Implemented the full \textbf{session lifecycle}: room creation, participant join, AI agent connection, and graceful teardown.
+  \item Built a \textbf{voice agent} in Next.js with Twilio calling and Sarvam AI speech that calls suppliers in \textbf{seven languages}, and reports dispatch dates and shortages.
+  \item Added a multi-model fallback chain and a live order dashboard; reached the \textbf{final 500 of 100,000+ teams}.
+\end{cvlist}
+\blockgap
+
+\projheader{Azzurro Review Insights}{Booking.com reviews turned into weekly actions for hotel staff}{\href{https://github.com/HiMaN108/azzurro-review-insights}{Code}}
+\begin{cvlist}
+  \item Built a NestJS API, Playwright collector, PostgreSQL store, and Next.js dashboard covering \textbf{9,263 reviews across 4 hotels}.
+  \item Tagged reviews into 10 operational topics with AI that falls back from Groq to Gemini to keyword rules; covered by \textbf{44 unit tests}.
 \end{cvlist}
 
-\projheadernl{DDoS Detection \& Mitigation System}{B.Tech Capstone}
-\begin{cvlist}
-  \item Simulated IP-based \textbf{DDoS attacks} with GoldenEye against a local Apache server to test network resilience.
-  \item Applied statistical analysis and \textbf{machine learning heuristics} to baseline traffic and flag anomalous spikes, monitored via Wireshark and Nagios.
-  \item Implemented filtering, rate limiting, and traffic shaping to block malicious requests while preserving legitimate service.
-\end{cvlist}
+\end{minipage}%
+\hfill
+\begin{minipage}[t][\colheight][s]{0.385\textwidth}
+\setlength{\parskip}{0pt}
 
-% \projheader{Clearo}{RO Purifier Rental Website}{https://YOUR-CLEARO-LINK.com/}
-% \begin{cvlist}
-%   \item Built the static site for a subscription-based RO water purifier rental service — product pages, pricing plans, conversion-focused CTAs.
-%   \item Delivered fully responsive layouts across desktop, tablet, and mobile.
-% \end{cvlist}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RIGHT COLUMN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %--- SKILLS ---
 \section{Technical Skills}
 
 \skillcat{Languages}{JavaScript, TypeScript, C++, PHP, Python, SQL}
-
+\blockgap
 \skillcat{Frontend}{React.js, Next.js, Angular, Tailwind CSS, Three.js, Framer Motion, TanStack Query}
-
-\skillcat{Backend \& Databases}{Node.js, Nest.js, Laravel, REST APIs, Authentication, PostgreSQL, MySQL, MongoDB}
-
+\blockgap
+\skillcat{Backend}{Node.js, Nest.js, Laravel, REST APIs, Authentication}
+\blockgap
+\skillcat{Databases \& ORMs}{PostgreSQL, MySQL, MongoDB, SQLite, Prisma, \mbox{Drizzle}}
+\blockgap
+\skillcat{AI \& Voice}{Gemini, Groq, Sarvam AI, Twilio}
+\blockgap
 \skillcat{Real-time \& Media}{Amazon Chime SDK, LiveKit, WebRTC, Firebase Realtime Database}
-
+\blockgap
 \skillcat{Mobile \& Smart TV}{React Native, Flutter, Samsung Tizen, Norigin Spatial Navigation}
-
-\skillcat{Integrations \& Tools}{Razorpay, Delhivery API, Google Maps API, Git, GitHub, Postman, Figma, Wireshark, Nagios, Proteus, ThingSpeak}
-
+\blockgap
+\skillcat{AI-Assisted Development}{Claude Code, Codex, GitHub Copilot -- daily use with careful review of generated code}
+\blockgap
+\skillcat{Integrations \& Tools}{Razorpay, Delhivery API, Google Maps API, Docker, Playwright, Git, GitHub, Postman, Figma, Wireshark, Nagios, Proteus, ThingSpeak}
+\blockgap
 \skillcat{Core CS}{Data Structures, Algorithms, Operating Systems, Computer Networks, Object-Oriented Programming}
+\blockgap
 
-%--- EDUCATION ---
-\section{Education}
+%--- FREELANCE + OTHER PROJECTS ---
+\section{Freelance \& Other Projects}
 
-{\small\textbf{B.Tech — Information Technology}}\\
-{\fontsize{7.5pt}{7.5pt}\selectfont\textcolor{medgray}{UIET, Kanpur \enspace|\enspace 2020 -- 2024}}
+\projheader{Avatar Dance Studio}{Client work — React, Three.js, Web Audio}{\href{https://videomixingtone.vercel.app/}{Live}\enspace|\enspace\href{https://github.com/HiMaN108/3d_Video_mixing}{Code}}
+\begin{cvlist}
+  \item Built a browser studio that makes a \textbf{3D avatar dance in sync with any song}, with beat detection, a multi-track mixer, and MP4 export.
+\end{cvlist}
+\blockgap
 
-\vspace{3pt}
+\projheader{Ajaia Docs}{Docs-style editor — Next.js, Tiptap, Drizzle}{\href{https://ajaia-docs-six-gules.vercel.app}{Live}\enspace|\enspace\href{https://github.com/HiMaN108/ajaia-docs}{Code}}
+\begin{cvlist}
+  \item Rich text with autosave, file import, and server-enforced Viewer/Editor sharing; \textbf{36 unit and integration tests} plus Playwright e2e.
+\end{cvlist}
+\blockgap
 
-{\small\textbf{Higher Secondary (12th)}}\\
-{\fontsize{7.5pt}{7.5pt}\selectfont\textcolor{medgray}{Mahatma JF Public School \enspace|\enspace 2019 \enspace|\enspace 74\%}}
-
-\vspace{3pt}
-
-{\small\textbf{Secondary (10th)}}\\
-{\fontsize{7.5pt}{7.5pt}\selectfont\textcolor{medgray}{Mahatma JF Public School \enspace|\enspace 2017 \enspace|\enspace 9.4 CGPA}}
+\projheader{DDoS Detection \& Mitigation System}{B.Tech Capstone}{}
+\begin{cvlist}
+  \item Simulated IP-based \textbf{DDoS attacks} with GoldenEye against a local Apache server to test network resilience.
+\end{cvlist}
+\blockgap
 
 %--- ACHIEVEMENTS ---
 \section{Achievements}
 
 \begin{cvlist}
- \item Recognised on the official \href{https://sellio.in/contributors-hub}{Sellio.in Contributors Hub} for platform contributions.
-  % \item Shipped a \textbf{live Samsung Tizen TV app} to production for an OTT sports platform.
-  % \item Active on \textbf{LeetCode and Codeforces} — regular DSA problem solving.
+  \item \textbf{Top 500 Finalist (Top 0.5\%)} among \textbf{100,000+ teams} in the India Runs on Voice Hackathon by \textbf{Scaler and Wispr Flow} (Dec 2026).
+  \item Recognised on the official \href{https://sellio.in/contributors-hub}{Sellio.in Contributors Hub} for platform contributions.
+  \item Solved \textbf{250+ problems} on \href{https://leetcode.com/u/HiMaN810/}{LeetCode}.
 \end{cvlist}
+\blockgap
 
-\end{paracol}
+%--- EDUCATION ---
+\section{Education}
+
+{\small\textbf{B.Tech — Information Technology}\par}
+{\fontsize{7.5pt}{9pt}\selectfont\textcolor{medgray}{UIET, Kanpur \enspace|\enspace 2020 -- 2024}\par}
+\blockgap
+{\small\textbf{Higher Secondary (12th)}\par}
+{\fontsize{7.5pt}{9pt}\selectfont\textcolor{medgray}{Mahatma JF Public School \enspace|\enspace 2019 \enspace|\enspace 74\%}\par}
+\blockgap
+{\small\textbf{Secondary (10th)}\par}
+{\fontsize{7.5pt}{9pt}\selectfont\textcolor{medgray}{Mahatma JF Public School \enspace|\enspace 2017 \enspace|\enspace 9.4 CGPA}\par}
+
+\end{minipage}
 
 \end{document}
