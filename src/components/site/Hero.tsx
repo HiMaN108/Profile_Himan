@@ -1,6 +1,6 @@
 "use client";
 
-import { Gamepad2 } from "lucide-react";
+import { Download, Gamepad2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { openGame } from "@/components/game/GameLauncher";
 import CatRoom from "@/components/site/CatRoom";
@@ -68,6 +68,15 @@ export default function Hero() {
             </button>
             <a href="#projects" className="comic-btn">
               See my work →
+            </a>
+            {/* The navbar's Resume button is hidden on phones */}
+            <a
+              href="/images/HimanshuResume.pdf"
+              download="Himanshu_Maurya_Resume.pdf"
+              className="comic-btn comic-btn-red sm:hidden"
+            >
+              <Download className="size-5" aria-hidden />
+              Download resume
             </a>
           </div>
 

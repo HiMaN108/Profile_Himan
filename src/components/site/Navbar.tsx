@@ -98,6 +98,15 @@ export default function Navbar() {
               {copy.sections[s.id].label}
             </a>
           ))}
+          <a
+            href="/images/HimanshuResume.pdf"
+            download="Himanshu_Maurya_Resume.pdf"
+            onClick={() => setOpen(false)}
+            className="comic-btn comic-btn-red my-3 w-full justify-center sm:hidden"
+          >
+            <Download className="size-5" aria-hidden />
+            Download resume
+          </a>
         </nav>
       )}
     </header>
