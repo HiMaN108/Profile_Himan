@@ -1,6 +1,7 @@
 "use client";
 
-import { Archive, ExternalLink, FileText, PlayCircle, WifiOff, X } from "lucide-react";
+import { Archive, Code2, ExternalLink, FileText, PlayCircle, WifiOff, X } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { allProjects, projectsUsing, type ProjectEntry } from "@/lib/profile";
 
@@ -21,7 +22,7 @@ const statusStyle: Record<string, { bg: string; label: string }> = {
 /** Soft panel colors so the grid reads like a comic page. */
 const tints = ["var(--surface)", "var(--tint-4)", "var(--tint-1)", "var(--tint-2)", "var(--tint-3)"];
 
-const quickFilters = ["Next.js", "React", "Laravel", "Flutter", "LiveKit", "IoT", "Python"];
+const quickFilters = ["Next.js", "Nest.js", "React", "Laravel", "Gemini", "Flutter", "LiveKit", "IoT", "Python"];
 
 export default function Projects() {
   const [filter, setFilter] = useState<string | null>(null);
@@ -35,9 +36,16 @@ export default function Projects() {
 
   useEffect(() => {
     if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; // keep the page still behind the dialog
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      opener?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   const shown = useMemo(() => (filter ? projectsUsing(filter) : allProjects), [filter]);
@@ -66,45 +74,61 @@ export default function Projects() {
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2">
           {shown.map((p, i) => (
-            <li key={p.id}>
+            <li key={p.id} className={p.featured ? "sm:col-span-2" : ""}>
               <button
                 type="button"
                 data-no-pow
                 onClick={() => setOpen(p)}
-                className="comic-card comic-hover group relative flex h-full w-full flex-col p-5 text-left"
+                className={`comic-card comic-hover group relative flex h-full w-full flex-col p-5 text-left ${
+                  p.featured ? "gap-5 lg:flex-row lg:items-center lg:gap-8" : ""
+                }`}
                 style={{ background: tints[i % tints.length] }}
               >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 text-sm font-semibold">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.logo} alt="" className="size-5 rounded object-contain" />
-                    {p.company}
+                {p.image && p.featured && (
+                  <Image
+                    src={p.image.src}
+                    alt={p.image.alt}
+                    width={1280}
+                    height={800}
+                    sizes="(min-width: 1024px) 540px, 90vw"
+                    className="h-auto w-full rounded-lg border-[2.5px] border-[var(--ink)] lg:w-1/2"
+                  />
+                )}
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+                      {p.logo && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.logo} alt="" className="size-5 rounded object-contain" />
+                      )}
+                      {p.company}
+                    </span>
+                    {p.offline ? (
+                      <span className="comic-chip rotate-3 !bg-[var(--surface)] !text-xs text-[var(--muted)]">
+                        <WifiOff className="size-3" aria-hidden /> Offline
+                      </span>
+                    ) : (
+                      <span className="comic-chip rotate-3 !text-xs" style={{ background: statusStyle[p.status].bg }}>
+                        {statusStyle[p.status].label}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-display mt-3 text-3xl group-hover:text-[var(--valorant-red)]">
+                    {p.title}
+                  </h3>
+                  <p className="mt-1 font-medium text-[var(--muted)]">{p.subtitle}</p>
+                  <p className="mt-3 self-start bg-[var(--yellow)] text-[var(--on-yellow)] px-1.5 text-sm font-bold">{p.impact}</p>
+                  <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
+                    {p.techStack.slice(0, p.featured ? 6 : 4).map((t) => (
+                      <span key={t} className="comic-chip !text-xs">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="font-display mt-4 text-xl tracking-wider transition group-hover:translate-x-1">
+                    Read the story →
                   </span>
-                  {p.offline ? (
-                    <span className="comic-chip rotate-3 !bg-[var(--surface)] !text-xs text-[var(--muted)]">
-                      <WifiOff className="size-3" aria-hidden /> Offline
-                    </span>
-                  ) : (
-                    <span className="comic-chip rotate-3 !text-xs" style={{ background: statusStyle[p.status].bg }}>
-                      {statusStyle[p.status].label}
-                    </span>
-                  )}
                 </div>
-                <h3 className="font-display mt-3 text-3xl group-hover:text-[var(--valorant-red)]">
-                  {p.title}
-                </h3>
-                <p className="mt-1 font-medium text-[var(--muted)]">{p.subtitle}</p>
-                <p className="mt-3 self-start bg-[var(--yellow)] text-[var(--on-yellow)] px-1.5 text-sm font-bold">{p.impact}</p>
-                <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
-                  {p.techStack.slice(0, 4).map((t) => (
-                    <span key={t} className="comic-chip !text-xs">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <span className="font-display mt-4 text-xl tracking-wider transition group-hover:translate-x-1">
-                  Read the story →
-                </span>
               </button>
             </li>
           ))}
@@ -156,12 +180,24 @@ function ProjectDialog({ project: p, onClose }: { project: ProjectEntry; onClose
             type="button"
             onClick={onClose}
             aria-label="Close"
+            autoFocus
             data-no-pow
             className="comic-btn comic-btn-sm !px-2"
           >
             <X className="size-4" />
           </button>
         </div>
+
+        {p.image && (
+          <Image
+            src={p.image.src}
+            alt={p.image.alt}
+            width={1280}
+            height={800}
+            sizes="(min-width: 672px) 620px, 90vw"
+            className="mt-5 h-auto w-full rounded-lg border-[2.5px] border-[var(--ink)]"
+          />
+        )}
 
         <p className="speech mt-5 leading-relaxed">{p.objective}</p>
 
@@ -233,6 +269,11 @@ function ProjectDialog({ project: p, onClose }: { project: ProjectEntry; onClose
               className="comic-btn comic-btn-yellow comic-btn-sm"
             >
               Visit live <ExternalLink className="size-4" aria-hidden />
+            </a>
+          )}
+          {p.repoUrl && (
+            <a href={p.repoUrl} target="_blank" rel="noreferrer" className="comic-btn comic-btn-sm">
+              <Code2 className="size-4" aria-hidden /> Source code
             </a>
           )}
           {p.dataLogs.map((d) => (

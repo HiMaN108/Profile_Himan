@@ -9,7 +9,7 @@ class Sfx {
   muted = true;
 
   private context() {
-    if (typeof window === "undefined") return null;
+    if (typeof AudioContext === "undefined") return null;
     this.ctx ??= new AudioContext();
     if (this.ctx.state === "suspended") void this.ctx.resume();
     return this.ctx;
@@ -35,11 +35,18 @@ class Sfx {
     }
   }
 
+  dispose() {
+    this.muted = true;
+    if (this.ctx) void this.ctx.close();
+    this.ctx = null;
+  }
+
   setMuted(muted: boolean) {
     this.muted = muted;
     if (!muted) this.context(); // unlock audio on the user's click
   }
 
+  swing = () => this.play([{ f: 370, t: 0, d: 0.1, slideTo: 85, type: "triangle", vol: 0.65 }]);
   jump = () => this.play([{ f: 300, t: 0, d: 0.12, slideTo: 620 }]);
   land = () => this.play([{ f: 140, t: 0, d: 0.05, type: "triangle", vol: 0.8 }]);
   coin = () =>

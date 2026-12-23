@@ -1,9 +1,10 @@
 const WORDS = [
   "Open to work",
+  "Top 500 finalist",
   "Any stack",
   "Real-time systems",
   "Shipped to production",
-  "AI-powered builder",
+  "Voice AI builder",
   "Freelance welcome",
   "Chess nerd",
   "Ships fast",

@@ -1,11 +1,11 @@
 /**
- * Tiny key-value layer for the visitor counter and live cursors.
+ * Tiny key-value layer for live cursors. (The visitor counter lives in MongoDB.)
  *
  * In production it talks to Upstash Redis over its REST API (provision it from
  * the Vercel Marketplace; it sets KV_REST_API_URL / KV_REST_API_TOKEN or the
  * UPSTASH_REDIS_REST_* equivalents). Without those env vars it falls back to an
  * in-process store, which is fine for `next dev` but is NOT shared between
- * serverless instances — so counts and cursors won't be reliable in prod.
+ * serverless instances — so cursors won't be reliable in prod.
  */
 
 type Command = (string | number)[];

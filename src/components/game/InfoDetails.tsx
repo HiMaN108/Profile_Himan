@@ -1,214 +1,128 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { InfoPoint } from "@/game/content";
+import { useEffect, useRef, useState } from "react";
+import { infoPoints, zones, type InfoPoint } from "@/game/content";
+import type { GameEvents } from "@/game/bus";
 
-const hasMore = (p: InfoPoint) =>
-  Boolean(p.projects?.length || p.links?.length || (p.bullets?.length ?? 0) > 2 || (p.body?.length ?? 0) > 140);
-
-/** Text that types itself out, like an NES dialog box. */
-function Typewriter({ text, speed = 2 }: { text: string; speed?: number }) {
-  const [n, setN] = useState(0);
+function Typewriter({ text }: { text: string }) {
+  const [n, setN] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches ? text.length : 0);
   useEffect(() => {
-    const t = window.setInterval(() => {
-      setN((v) => {
-        if (v >= text.length) {
-          window.clearInterval(t);
-          return v;
-        }
-        return v + speed;
-      });
-    }, 16);
-    return () => window.clearInterval(t);
-  }, [text, speed]);
-  return (
-    <>
-      {text.slice(0, n)}
-      <span className="invisible">{text.slice(n)}</span>
-    </>
-  );
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let count = 0;
+    const timer = window.setInterval(() => {
+      count += 2;
+      setN(count);
+      if (count >= text.length) window.clearInterval(timer);
+    }, 24);
+    return () => window.clearInterval(timer);
+  }, [text]);
+  return <span aria-label={text}>{text.slice(0, n)}<span className="invisible">{text.slice(n)}</span></span>;
 }
 
 function Meter({ value }: { value: number }) {
-  const [w, setW] = useState(0);
-  useEffect(() => {
-    const t = window.setTimeout(() => setW(value), 60);
-    return () => window.clearTimeout(t);
-  }, [value]);
   return (
-    <div className="mt-3 flex items-center gap-3">
-      <div className="h-4 flex-1 border-2 border-white bg-black p-0.5">
-        <div className="h-full bg-[#45f5a1] transition-[width] duration-700 ease-out" style={{ width: `${w}%` }} />
-      </div>
-      <span className="font-pixel text-xs text-[#45f5a1]">LV {value}</span>
-    </div>
+    <span className="flex items-center gap-3">
+      <span className="h-3 flex-1 border border-white bg-black p-0.5">
+        <span className="island-meter block h-full bg-[#45f5a1]" style={{ width: value + "%" }} />
+      </span>
+      <span className="font-pixel text-[.7em] text-[#45f5a1]">LV {value}</span>
+    </span>
   );
 }
 
-function Tags({ tags }: { tags: string[] }) {
+export function InfoPreview({ point, onOpen, touch }: { point: InfoPoint; onOpen: () => void; touch: boolean }) {
   return (
-    <div className="mt-3 flex flex-wrap gap-2">
-      {tags.map((t) => (
-        <span key={t} className="border border-white/40 px-2 py-0.5 text-sm uppercase tracking-wide text-white/80">
-          {t}
-        </span>
-      ))}
-    </div>
+    <button type="button" className="island-preview pixel-box" onClick={onOpen}>
+      <span className="flex items-center justify-between gap-2">
+        <strong className="text-[#ffdb62]">{point.title}</strong>
+        <span className="shrink-0 text-[.83em] text-[#90e8ff]">{touch ? "Tap" : "E"} · Details</span>
+      </span>
+      {point.meter !== undefined ? <Meter value={point.meter} /> :
+        <span className="island-copy"><Typewriter text={point.body ?? "Treasure found!"} /></span>}
+    </button>
   );
 }
 
-/** Short dialog shown at the bottom while the player stands at a point. */
-export function InfoPreview({ point, onOpen }: { point: InfoPoint; onOpen: () => void }) {
-  const short =
-    point.body ?? point.bullets?.slice(0, 2).join(" · ") ?? point.subtitle ?? "";
-  const clipped = short.length > 140 ? `${short.slice(0, 137)}…` : short;
-  const more = hasMore(point) || point.kind === "temple";
-
-  return (
-    <div className="pixel-box pointer-events-auto w-full max-w-2xl px-5 py-4">
-      <p className="font-pixel text-xs leading-relaxed text-[#ffd84a] sm:text-sm">{point.title}</p>
-      {point.subtitle && point.body && <p className="mt-1 text-base text-[#7fd4ff]">{point.subtitle}</p>}
-      {point.kind === "temple" ? (
-        <p className="mt-2 text-lg leading-snug">
-          <Typewriter text={`${point.subtitle} — ${point.projects?.length ?? 0} project${point.projects?.length === 1 ? "" : "s"} inside.`} />
-        </p>
-      ) : (
-        clipped && (
-          <p className="mt-2 text-lg leading-snug">
-            <Typewriter text={clipped} />
-          </p>
-        )
-      )}
-      {point.meter !== undefined && <Meter value={point.meter} />}
-      {point.tags && point.kind === "block" && <Tags tags={point.tags} />}
-      {more && (
-        <button type="button" onClick={onOpen} className="font-pixel mt-3 animate-pulse text-[0.6rem] text-white/80 sm:text-xs">
-          ▼ ↓ / E — {point.kind === "temple" ? "ENTER TEMPLE" : "READ MORE"}
-        </button>
-      )}
-    </div>
-  );
-}
-
-type Finish = { fruits: number; fruitsTotal: number; found: number; total: number };
-
-/** Full content, shown with the game paused. */
-export default function InfoDetails({
-  point,
-  finish,
-  onClose,
-  onExit,
-  onRestart,
-}: {
+type DetailsProps = {
   point: InfoPoint;
-  finish: Finish | null;
+  finish: GameEvents["finished"] | null;
   onClose: () => void;
   onExit: () => void;
   onRestart: () => void;
-}) {
+  onMap: () => void;
+};
+
+export default function InfoDetails({ point, finish, onClose, onExit, onRestart, onMap }: DetailsProps) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => { panel.current?.focus(); }, []);
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={point.title}
-      className="pixel-box max-h-[88vh] w-full max-w-3xl overflow-y-auto px-5 py-5 sm:px-8 sm:py-7"
-    >
+    <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={point.title}
+      className="pixel-box max-h-full w-full max-w-2xl overflow-y-auto overscroll-contain p-5 text-lg outline-none sm:p-7">
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="font-pixel text-sm leading-relaxed text-[#ffd84a] sm:text-lg">{point.title}</h2>
-          {point.subtitle && <p className="mt-2 text-lg text-[#7fd4ff]">{point.subtitle}</p>}
-        </div>
-        <button type="button" onClick={onClose} className="font-pixel shrink-0 text-xs text-white/70 hover:text-white">
-          ✕
-        </button>
+        <h2 className="font-pixel text-sm text-[#ffd84a] sm:text-lg">{point.title}</h2>
+        <button type="button" onClick={onClose} aria-label="Back to game" className="font-pixel -my-2 p-2">×</button>
       </div>
-
       {finish && (
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="border-2 border-white/40 p-3 text-center">
-            <p className="font-pixel text-lg text-[#ffd84a]">
-              {finish.fruits}/{finish.fruitsTotal}
-            </p>
-            <p className="mt-1 text-base text-white/70">mangoes collected</p>
-          </div>
-          <div className="border-2 border-white/40 p-3 text-center">
-            <p className="font-pixel text-lg text-[#ffd84a]">
-              {finish.found}/{finish.total}
-            </p>
-            <p className="mt-1 text-base text-white/70">secrets found</p>
-          </div>
+        <div className="mt-4 flex flex-wrap gap-x-6 text-[#9af4d6]">
+          <span>{finish.fruits}/{finish.fruitsTotal} mangoes collected</span>
+          <span>{finish.found}/{finish.total} secrets found</span>
         </div>
       )}
+      {point.body && <p className="mt-3">{point.body}</p>}
+      {point.bullets && <ul className="mt-3">{point.bullets.map((b) =>
+        <li key={b}><span className="text-[#ffd84a]">▸ </span>{b}</li>)}</ul>}
+      {point.meter !== undefined && <div className="mt-4"><Meter value={point.meter} /></div>}
+      {point.projects?.map((p) => (
+        <article key={p.title} className="mt-4 border-t border-white/30 pt-3">
+          <h3 className="text-xl text-[#ffd84a]">{p.title}</h3>
+          {p.description && <p>{p.description}</p>}
+          {p.url ? <a href={p.url} target="_blank" rel="noreferrer" className="text-[#90e8ff] underline">View project ↗</a>
+            : <p>Project link unavailable</p>}
+        </article>
+      ))}
+      {point.kind === "temple" && !point.projects && <p className="mt-3 text-white/70">Project details and tech stack pending.</p>}
+      {point.kind === "chest" && !point.links && <p className="mt-3 text-white/70">Project details and link pending.</p>}
+      {point.links && <div className="mt-4 flex flex-wrap gap-4">
+        {point.links.map((l) => <a key={l.label} href={l.url} target="_blank" rel="noreferrer"
+          className="text-[#90e8ff] underline underline-offset-4">{l.label} ↗</a>)}
+      </div>}
+      <div className="mt-5 flex flex-wrap gap-4">
+        {finish ? <>
+          <button type="button" onClick={onMap} className="pixel-box px-4 py-2">Keep exploring</button>
+          <button type="button" onClick={onRestart} className="pixel-box px-4 py-2 text-[#ffd84a]">Play again</button>
+          <button type="button" onClick={onExit} className="pixel-box px-4 py-2">Exit to portfolio</button>
+        </> : <button type="button" className="text-[#ffda64]" onClick={onClose}>◀ Back to the island</button>}
+      </div>
+    </div>
+  );
+}
 
-      {point.body && <p className="mt-4 text-xl leading-relaxed">{point.body}</p>}
-      {point.bullets && (
-        <ul className="mt-4 space-y-2 text-xl">
-          {point.bullets.map((b) => (
-            <li key={b} className="flex gap-3">
-              <span className="text-[#ffd84a]">▸</span>
-              {b}
-            </li>
-          ))}
-        </ul>
-      )}
-      {point.meter !== undefined && <Meter value={point.meter} />}
-      {point.tags && <Tags tags={point.tags} />}
-
-      {point.projects && (
-        <div className="mt-6 space-y-4">
-          {point.projects.map((p) => (
-            <article key={p.title} className="border-2 border-white/30 p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-pixel text-xs leading-relaxed text-[#ffd84a] sm:text-sm">{p.title}</h3>
-                <span className="text-base text-white/60">{p.timeline}</span>
-              </div>
-              <p className="mt-1 text-lg text-[#7fd4ff]">{p.subtitle}</p>
-              <p className="mt-1 text-base text-white/70">{p.role}</p>
-              <p className="mt-3 text-lg leading-relaxed">{p.impact}</p>
-              <Tags tags={p.tech} />
-              {p.url && (
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-pixel mt-4 inline-block text-[0.65rem] text-[#45f5a1] underline underline-offset-4"
-                >
-                  ▶ OPEN LIVE
-                </a>
-              )}
-            </article>
-          ))}
-        </div>
-      )}
-
-      {point.links && (
-        <div className="mt-6 flex flex-wrap gap-3">
-          {point.links.map((l) => (
-            <a
-              key={l.label}
-              href={l.url}
-              target={l.url.startsWith("http") ? "_blank" : undefined}
-              rel="noreferrer"
-              className="pixel-box font-pixel px-4 py-3 text-[0.65rem] hover:bg-white hover:text-black"
-            >
-              {l.label}
-            </a>
-          ))}
-        </div>
-      )}
-
-      {finish && (
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" onClick={onRestart} className="pixel-box font-pixel px-4 py-3 text-[0.65rem] text-[#ffd84a]">
-            ↻ PLAY AGAIN
-          </button>
-          <button type="button" onClick={onExit} className="pixel-box font-pixel px-4 py-3 text-[0.65rem]">
-            READ THE PAGE VERSION
-          </button>
-        </div>
-      )}
-
-      <p className="font-pixel mt-6 text-[0.55rem] text-white/50">ESC / ENTER — BACK TO THE GAME</p>
+export function Discoveries({ found, onOpen, onClose }: {
+  found: string[];
+  onOpen: (point: InfoPoint) => void;
+  onClose: () => void;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => { panel.current?.focus(); }, []);
+  return (
+    <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Discoveries"
+      className="pixel-box max-h-full w-full max-w-2xl overflow-y-auto overscroll-contain px-5 pb-5 text-lg outline-none">
+      <div className="sticky top-0 flex items-center justify-between bg-[#0b0b1a] py-4">
+        <h2 className="font-pixel text-sm text-[#ffd84a]">Discoveries</h2>
+        <button type="button" onClick={onClose} aria-label="Back to game" className="font-pixel p-2">×</button>
+      </div>
+      {!found.length && <p>Walk up to a sign to unlock your first entry.</p>}
+      {zones.map((zone) => {
+        const points = infoPoints.filter((p) => p.zone === zone.id);
+        const unlocked = points.filter((p) => found.includes(p.id));
+        return (
+          <section key={zone.id} className="border-t border-white/25 py-2">
+            <h3 className="flex justify-between text-[#ffdb62]">{zone.place} <span>{unlocked.length}/{points.length}</span></h3>
+            {unlocked.map((point) => <button key={point.id} type="button" onClick={() => onOpen(point)}
+              className="block w-full py-2 text-left text-[#90e8ff] hover:underline">▸ {point.title}</button>)}
+          </section>
+        );
+      })}
     </div>
   );
 }

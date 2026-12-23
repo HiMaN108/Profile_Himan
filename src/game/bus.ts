@@ -2,11 +2,12 @@
  * Tiny typed event bus between the Phaser scene and the React overlay.
  * Phaser owns the world; React owns all text (HUD, dialog boxes, controls).
  */
-import type { InfoPoint, Zone } from "@/game/content";
+import type { InfoPoint, Zone, ZoneId } from "@/game/content";
 
 export type GameEvents = {
   /** Scene finished booting and is waiting on the title screen. */
-  ready: void;
+  ready: Record<ZoneId, HTMLCanvasElement>;
+  companion: "joined" | "searching" | "idle" | "empty";
   /** Player is near / standing on an info point (null = left it). */
   nearInfo: InfoPoint | null;
   /** Player discovered an info point for the first time. */
@@ -18,7 +19,9 @@ export type GameEvents = {
 
 /** Commands React sends to the scene. */
 export type GameCommands = {
-  start: void;
+  start: ZoneId;
+  travel: ZoneId;
+  fetchMango: void;
   pause: void;
   resume: void;
   respawn: void;
@@ -49,4 +52,10 @@ export const gameEvents = new Bus<GameEvents>();
 export const gameCommands = new Bus<GameCommands>();
 
 /** On-screen touch buttons write here; the scene reads it every frame. */
-export const virtualInput = { left: false, right: false, jump: false, interact: false };
+export const virtualInput = { left: false, right: false, jump: false, jumpQueued: false, turn: -0.38 };
+
+/** Clear held buttons when a panel, focus change or lost pointer interrupts a press. */
+export function releaseTouch() {
+  virtualInput.left = virtualInput.right = virtualInput.jump = false;
+  virtualInput.jumpQueued = false;
+}

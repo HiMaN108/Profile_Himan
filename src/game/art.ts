@@ -2,7 +2,8 @@
  * All game art is painted here at boot, pixel by pixel, onto canvases.
  * Original designs with one small island palette — no external assets.
  */
-import * as Phaser from "phaser";
+import type * as Phaser from "phaser";
+import type { ZoneId } from "./content";
 import { VIEW_H, VIEW_W } from "@/game/tuning";
 
 export const C = {
@@ -182,6 +183,36 @@ function paintGround(scene: Phaser.Scene, name: string, s: GroundStyle) {
 }
 
 function paintProps(scene: Phaser.Scene) {
+  const palette = { k: C.ink, t: "#12ebce", b: "#1373ae", w: C.white, y: C.gold1, r: "#ff5342" };
+  for (const up of [true, false]) {
+    add(scene, up ? "pip-up" : "pip-down", 15, 14, (p) => {
+      map(p, [
+        ".......kkkk....",
+        "......krrrrk...",
+        ".....krwwwwkk..",
+        ".....krwwkwkyk.",
+        "....ktrwwwkyyyk",
+        "...ktttrrrkyyk.",
+        "...ktttyyykk...",
+        "..kbtttyyyk....",
+        ".kbbkkkkkk.....",
+        "ktbk...........",
+        "kkk............",
+      ], palette, 0, 2);
+      map(p, up ? ["kkkk...", "kbbkk..", ".kttbk.", ".kttttk", "..ktttk", "...kkk."] :
+        ["...kkk.", "..ktttk", ".kttttk", ".kttbk.", "kbbkk..", "kkkk..."], palette, 1, up ? 0 : 7);
+    });
+  }
+  add(scene, "heart", 9, 8, (p) => map(p, [
+    ".kkk.kkk.", "krrrkrrrk", "krwrrrrrk", "krrrrrrrk",
+    ".krrrrrk.", "..krrrk..", "...krk...", "....k....",
+  ], palette));
+  add(scene, "torch", 9, 15, (p) => map(p, [
+    "....r....","...rr....","...ryr...","..ryyrr..",".rryyyrr.",".ryywyyr.",
+    ".rywwwyr.","..rywyr..","kkkkkkkkk",".kyyyyyk.","..kkkkk..","...kyk...",
+    "...kyk...","...kyk...","...kkk...",
+  ], palette));
+
   // One-way wooden plank.
   add(scene, "plank", 16, 6, (p) => {
     p.rect(0, 0, 16, 6, C.wood1);
@@ -213,6 +244,10 @@ function paintProps(scene: Phaser.Scene) {
     });
   block("block", C.gold1, C.gold2, true);
   block("block-used", "#b08850", "#7a5a30", false);
+
+  add(scene, "marker", 9, 6, (p) => map(p, [
+    "kkkkkkkkk", "kyyyyyyyk", ".kyyyyyk.", "..kyyyk..", "...kyk...", "....k....",
+  ], { k: C.ink, y: C.gold1 }));
 
   // Signpost.
   add(scene, "sign", 16, 16, (p) => {
@@ -261,25 +296,33 @@ function paintProps(scene: Phaser.Scene) {
   mango.add("m1", 0, 8, 0, 8, 8);
 
   // Palm tree.
-  add(scene, "palm", 40, 56, (p) => {
-    for (let y = 14; y < 56; y++) {
-      const x = 18 + Math.round(Math.sin(y / 9) * 2);
-      p.rect(x, y, 4, 1, y % 4 === 0 ? C.trunk2 : C.trunk1);
+  add(scene, "palm", 60, 74, (p) => {
+    for (let y = 20; y < 74; y++) {
+      const x = 27 + Math.round(Math.sin((y-20)/17)*8);
+      const w = y < 60 ? 5 : y < 70 ? 6 : 9;
+      p.rect(x, y, w, 1, "#6b3852");
+      p.rect(x, y, w-2, 1, y % 6 < 2 ? "#9b5344" : "#de8d44");
+      if (y % 6 === 4) p.rect(x, y, 2, 1, "#ffd36d");
     }
-    const frond = (dir: number, dy: number) => {
-      for (let i = 0; i < 16; i++) {
-        const x = 20 + dir * i;
-        const y = 12 + dy + Math.round((i * i) / 30);
-        p.rect(x, y, 2, 2, i % 3 ? C.leaf1 : C.leaf2);
+    for (const dir of [-1, 1]) {
+      for (const [len, slope, curve] of [[26,-1.15,.054],[17,-1.72,.079],[21,-.45,.063]]) {
+        for (let i = 0; i < len; i++) {
+          const x = 29 + dir*i;
+          const y = Math.round(20 + slope*i + curve*i*i + (dir === 1 ? 2 : 0));
+          const thick = 2 + Math.round(Math.sin(i*Math.PI/len)*6);
+          p.rect(x, y, 1, thick+(i%5 === 0 ? 0 : 2), "#145364");
+          p.rect(x, y, 1, thick, "#098967");
+          p.rect(x, y, 1, Math.ceil(thick/2), "#3ac859");
+          if (slope < -1) p.px(x, y, "#a9ea4e");
+        }
       }
-    };
-    frond(1, 0);
-    frond(-1, 0);
-    frond(1, -4);
-    frond(-1, -4);
-    p.rect(17, 8, 6, 6, C.leaf2);
-    p.rect(18, 13, 2, 2, C.trunk2);
-    p.rect(21, 14, 2, 2, C.trunk2);
+    }
+    for (const x of [24,29,34]) {
+      const y = x === 29 ? 28 : 24;
+      p.rect(x, y, 5, 5, "#682f47");
+      p.rect(x, y, 4, 3, "#bc5a34");
+      p.rect(x, y, 2, 1, "#ffb45f");
+    }
   });
 
   add(scene, "bush", 24, 10, (p) => {
@@ -368,53 +411,78 @@ function paintProps(scene: Phaser.Scene) {
 function paintBackgrounds(scene: Phaser.Scene) {
   add(scene, "bg-sky", VIEW_W, VIEW_H, (p) => {
     // Banded gradient, retro style (no smooth blending).
-    const bands = [C.sky1, "#62c2f4", "#77ccf7", "#8cd6fb", C.sky2, "#b8e9ff", C.sky3];
-    const bandH = Math.ceil(VIEW_H / bands.length);
-    bands.forEach((c, i) => p.rect(0, i * bandH, VIEW_W, bandH, c));
-    p.rect(300, 26, 22, 22, C.sun);
-    p.rect(296, 30, 30, 14, C.sun);
-    p.rect(304, 22, 14, 30, C.sun);
-  });
-
-  add(scene, "bg-clouds", 256, 64, (p) => {
-    const cloud = (x: number, y: number, w: number) => {
-      p.rect(x, y + 4, w, 6, C.cloud);
-      p.rect(x + 4, y, w - 12, 5, C.cloud);
-      p.rect(x + w / 2, y - 3, w / 3, 4, C.cloud);
-      p.rect(x, y + 9, w, 1, C.cloudShade);
-    };
-    cloud(10, 14, 44);
-    cloud(120, 30, 30);
-    cloud(180, 8, 52);
-  });
-
-  add(scene, "bg-hills", 256, 72, (p) => {
-    for (let x = 0; x < 256; x++) {
-      const h1 = 30 + Math.round(Math.sin(x / 22) * 10 + Math.sin(x / 7) * 2);
-      p.rect(x, 72 - h1, 1, h1, C.hill1);
-      const h2 = 16 + Math.round(Math.sin(x / 15 + 2) * 6);
-      p.rect(x, 72 - h2, 1, h2, C.hill2);
+    const bands = ["#3975cd","#328edc","#3da9ea","#4dbaf1","#68cef6",
+      "#87defa","#a4ebfa","#c3f2ed","#ffefc0","#ffdb9c"];
+    bands.forEach((c, i) => p.rect(0, i * 16, VIEW_W, 16, c));
+    for (let y = -22; y <= 22; y++) {
+      const w = Math.round(Math.sqrt(22*22-y*y));
+      p.rect(302-w, 79+y, w*2, 1, "#fff6bf");
+    }
+    for (let y = -18; y <= 18; y++) {
+      const w = Math.round(Math.sqrt(18*18-y*y));
+      p.rect(302-w, 79+y, w*2, 1, "#ffffe6");
+    }
+    for (const [x,y] of [[52,80],[61,76],[71,83],[211,62],[218,67]]) {
+      p.rect(x,y,2,1,"#5362a1");
+      p.rect(x+2,y+1,2,1,"#5362a1");
+      p.rect(x+4,y,2,1,"#5362a1");
     }
   });
 
-  add(scene, "bg-sea", 64, 24, (p) => {
-    p.rect(0, 0, 64, 24, C.sea1);
-    p.rect(0, 12, 64, 12, C.sea2);
-    for (let x = 0; x < 64; x += 16) {
-      p.rect(x + 2, 3, 6, 1, C.foam);
-      p.rect(x + 10, 15, 4, 1, C.sea1);
+  add(scene, "bg-clouds", 384, 100, (p) => {
+    const r = rng(613);
+    for (const [x, y, width] of [[12,38,64],[90,76,72],[173,27,45],[243,50,33],[283,84,90]]) {
+      p.rect(x-9, y+4, width+12, 2, "#c1eeff");
+      for (let i=0;i<width;i+=5) {
+        const h = Math.round(3 + Math.sin(i/width*Math.PI)*(r()*10+6));
+        p.rect(x+i,y-h,9,h+4,"#fffdf2");
+        p.rect(x+i,y+1,9,3,"#e3f9ff");
+      }
+      p.rect(x+width-19, y+8, 31, 1, "#e4fcff");
+    }
+  });
+
+  add(scene, "bg-hills", 384, 72, (p) => {
+    const r = rng(131);
+    for (let x = 0; x < 384; x++) {
+      const t = x*Math.PI/192;
+      const ridge = Math.round(32+12*Math.sin(3*t)+6*Math.sin(7*t)+r()*2);
+      const hill = Math.round(19+11*Math.cos(2*t)+4*Math.cos(8*t)+r()*2);
+      p.rect(x,72-ridge,1,ridge,"#70b9b2");
+      p.rect(x,72-hill,1,hill,"#299c90");
+      p.rect(x,72-hill,1,Math.ceil(r()*4)+2,"#6bcf7c");
+      p.rect(x,68-Math.sin(t*6)*3,1,9,"#188083");
+    }
+  });
+
+  add(scene, "bg-sea", 128, 24, (p) => {
+    const r = rng(341);
+    ["#277fbd","#1e9ad0","#22bcd9","#35dbd4","#70e8ce","#a0f6cd"].forEach(
+      (c,i) => p.rect(0,i*4,128,4,c),
+    );
+    p.rect(0,0,128,1,"#bdffef");
+    for (let i=0;i<40;i++) {
+      p.rect(r()*128,r()*24,Math.round(r()*5)+1,1,i%2 ? "#9bfff1" : "#e1ffff");
     }
   });
 
   add(scene, "bg-volcano", 200, 110, (p) => {
+    const r = rng(97);
     for (let y = 0; y < 110; y++) {
-      const half = 14 + Math.round(y * 0.85);
-      p.rect(100 - half, y, half * 2, 1, y < 16 ? C.basalt1 : y % 7 === 0 ? C.basalt3 : C.basalt2);
+      const half = 13 + Math.round(0.48*y+y*y*.0025+r()*3);
+      p.rect(100-half,y,half*2,1,"#49355b");
+      p.rect(100-half,y,Math.round(half*.55+r()*4),1,"#764762");
+      p.rect(100+half*.15,y,Math.round(half*.42+r()*3),1,"#34294d");
+      if (y < 65) {
+        for (const dir of [-1,1]) {
+          const x = 98+dir*(9+Math.round(y*.42)+Math.round(Math.sin(y/5)*2));
+          p.rect(x,y,y < 38 ? 5 : 2,1,"#fb493b");
+          p.rect(x,y,2,1,"#ffa42b");
+        }
+      }
     }
-    p.rect(88, 0, 24, 4, C.lava1);
-    p.rect(92, 4, 6, 22, C.lava1);
-    p.rect(94, 4, 2, 18, C.lava2);
-    p.rect(104, 4, 4, 14, C.lava1);
+    p.rect(86,0,28,5,"#ff7737");
+    p.rect(87,0,25,2,"#ffdc55");
   });
 
   add(scene, "bg-smoke", 16, 16, (p) => {
@@ -429,4 +497,105 @@ export function paintAll(scene: Phaser.Scene) {
   Object.entries(GROUND_STYLES).forEach(([name, style]) => paintGround(scene, name, style));
   paintProps(scene);
   paintBackgrounds(scene);
+}
+
+/** A sunset over the lagoon on the title screen. */
+export function paintLagoon(scene: Phaser.Scene) {
+  add(scene, "lagoon", VIEW_W, VIEW_H, (p) => {
+    const rand = rng(65);
+    const sky = ["#171941","#23245c","#30337d","#434597","#6350ac","#935ab0","#c764ae","#ec78a0","#ff9488","#ffb280","#ffd68b"];
+    sky.forEach((color, i) => p.rect(0, i * 11, VIEW_W, 11, color));
+    for (let i = 0; i < 86; i++) {
+      const x = rand() * VIEW_W, y = rand() * 74;
+      p.px(x, y, i % 3 ? "#a2a8ff" : "#fff6cd");
+      if (i % 11 === 0) {
+        p.rect(x - 1, y, 3, 1, "#fff6cd");
+        p.rect(x, y - 1, 1, 3, "#fff6cd");
+      }
+    }
+    for (let dy = -48; dy <= 40; dy++) {
+      const w = Math.round(Math.sqrt(48 ** 2 - dy ** 2));
+      if (dy > 5 && dy % 6 === 0) continue;
+      p.rect(284 - w, 80 + dy, 2*w, 1, dy < -8 ? "#fff4bb" : "#ffdc89");
+    }
+    for (const [x, y] of [[4,88],[165,78],[223,54],[363,66],[73,106],[351,100]]) {
+      for (let i = 0; i < 9; i++) {
+        const h = Math.floor(Math.sin(i*Math.PI/9)*rand()*12);
+        p.rect(x+i*6-32, y-h, 15, h+2, "#ffb295");
+      }
+      p.rect(x-44, y+2, 77, 2, "#ffda9c");
+      p.rect(x-52, y+6, 32, 1, "#ffd0a3");
+    }
+    for (let x = 0; x < VIEW_W; x++) {
+      const h = Math.round(6+Math.sin(x/19)*4+Math.sin(x/7)*5+rand()*2);
+      p.rect(x, 121-h, 1, h, "#a85493");
+      const ridge = Math.round(3+Math.sin(x/14)*3+rand()*2);
+      p.rect(x, 121-ridge, 1, ridge, "#6a478c");
+    }
+    ["#ffbd94","#d882a6","#9872bd","#5963ac","#3f54a1","#304492","#243274","#1b2454","#101633"].forEach(
+      (c, i) => p.rect(0, 121 + i*11, VIEW_W, 11, c),
+    );
+    for (let i=0; i<430; i++) {
+      const x = rand()*VIEW_W, y = 121+rand()*95;
+      p.rect(x,y,Math.round(rand()*13)+1,1,Math.abs(x-280) < rand()*83 ? "#ffcc91" : y < 150 ? "#ffc4b3" : "#5e77bd");
+    }
+  });
+}
+
+/** Reuse the Phaser textures for six small, unlabelled map illustrations. */
+export function paintDestinations(scene: Phaser.Scene): Record<ZoneId, HTMLCanvasElement> {
+  const postcard = (zone: ZoneId) => {
+    const { el, p } = canvas(144, 48);
+    const stamp = (key: string, x: number, bottom: number, scale = 1, frames = 1) => {
+      const src = scene.textures.get(key).getSourceImage() as HTMLCanvasElement;
+      const w = src.width / frames, h = src.height;
+      const sw = Math.round(w * scale), sh = Math.round(h * scale);
+      p.ctx.drawImage(src, 0, 0, w, h, x - Math.floor(sw / 2), bottom - sh, sw, sh);
+    };
+    stamp("bg-sky", 72, 69, 0.375);
+    stamp("bg-clouds", 72, 33, 0.375);
+    stamp("bg-hills", 72, 40, 0.375);
+    stamp("bg-sea", 64, 58, 1.25);
+    const floor = { beach: "sand", jungle: "grass", ruins: "stone", cliffs: "grass", volcano: "basalt", harbor: "sand" };
+    if (zone === "volcano") {
+      stamp("bg-volcano", 79, 36, 0.3);
+      p.rect(0, 0, 144, 48, "#8c0d5270");
+    }
+    for (let x = 8; x < 160; x += 16) {
+      if (zone !== "harbor" || x < 65) stamp("top-" + floor[zone], x, 58);
+    }
+    switch (zone) {
+      case "beach":
+        stamp("palm", 28, 42, 0.57);
+        stamp("sign", 64, 42);
+        stamp("pip-up", 88, 27);
+        break;
+      case "jungle":
+        [9, 36, 57, 93, 128].forEach((x, i) => stamp("palm", x, 42, i % 2 ? 0.6 : 0.43));
+        [12, 44, 60, 108, 124].forEach((x) => stamp("bush", x, 42));
+        break;
+      case "cliffs":
+        [32, 72, 112].forEach((x, i) => {
+          stamp("block", x, i === 1 ? 20 : 30);
+          stamp("plank", x, i === 1 ? 29 : 39);
+        });
+        break;
+      case "ruins":
+        stamp("temple", 72, 42, 0.68);
+        [14, 32, 112, 130].forEach((x) => stamp("column", x, 42, 0.7));
+        break;
+      case "volcano":
+        stamp("chest", 40, 42, 1.3, 2);
+        [15, 77, 117].forEach((x) => stamp("rock", x, 42));
+        break;
+      case "harbor":
+        stamp("flag", 42, 42, 0.6, 2);
+        stamp("boat", 100, 42);
+    }
+    return el;
+  };
+  return {
+    beach: postcard("beach"), jungle: postcard("jungle"), cliffs: postcard("cliffs"),
+    ruins: postcard("ruins"), volcano: postcard("volcano"), harbor: postcard("harbor"),
+  };
 }

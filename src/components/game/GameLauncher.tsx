@@ -1,41 +1,82 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// Phaser (~1 MB) only downloads when someone actually presses Play.
-const GameOverlay = dynamic(() => import("@/components/game/GameOverlay"), { ssr: false });
-
+const GameOverlay = dynamic(() => import("./GameOverlay"), { ssr: false });
 const OPEN_EVENT = "open-game";
 export const openGame = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
 export default function GameLauncher() {
   const [open, setOpen] = useState(false);
-  const [run, setRun] = useState(0); // bump to restart the game from scratch
+  const [run, setRun] = useState(0);
+  const shell = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onOpen = () => setOpen(true);
-    const onHash = () => location.hash === "#play" && openGame();
-    window.addEventListener(OPEN_EVENT, onOpen);
-    window.addEventListener("hashchange", onHash);
-    onHash(); // support direct links to /#play
+    const show = () => {
+      if (location.hash !== "#play") history.replaceState(null, "", "#play");
+      setOpen(true);
+    };
+    const sync = () => setOpen(location.hash === "#play");
+    window.addEventListener(OPEN_EVENT, show);
+    window.addEventListener("hashchange", sync);
+    sync();
     return () => {
-      window.removeEventListener(OPEN_EVENT, onOpen);
-      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener(OPEN_EVENT, show);
+      window.removeEventListener("hashchange", sync);
     };
   }, []);
 
   useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    history.replaceState(null, "", "#play");
+    const root = shell.current;
+    if (!open || !root) return;
+    const previous = document.activeElement;
+    const page = document.querySelector<HTMLElement>(".paper");
+    const wasInert = page?.inert ?? false;
+    const html = document.documentElement.style;
+    const body = document.body.style;
+    const old = [html.overflow, body.overflow];
+    html.overflow = body.overflow = "hidden";
+    if (page) page.inert = true;
+    root.focus({ preventScroll: true });
     return () => {
-      document.body.style.overflow = prev;
-      history.replaceState(null, "", location.pathname);
+      [html.overflow, body.overflow] = old;
+      if (page) page.inert = wasInert;
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
+      if (document.fullscreenElement === root) void document.exitFullscreen().catch(() => {});
+      if (root.dataset.locked) screen.orientation?.unlock?.();
     };
   }, [open]);
 
+  // Run on the Start gesture. Safari and embedded browsers can decline either
+  // request, so the overlay also handles portrait dimensions in CSS.
+  async function landscape() {
+    const root = shell.current;
+    if (!root || document.fullscreenElement === root) return;
+    try {
+      await root.requestFullscreen({ navigationUI: "hide" });
+      const orientation = screen.orientation as ScreenOrientation & { lock?(mode: "landscape"): Promise<void> };
+      if (!root.isConnected || !orientation?.lock) return;
+      await orientation.lock("landscape");
+      if (root.isConnected) root.dataset.locked = "true";
+      else orientation.unlock();
+    } catch {
+      // The layout remains playable without native fullscreen or a lock.
+    }
+  }
+
   if (!open) return null;
-  return <GameOverlay key={run} onExit={() => setOpen(false)} onRestart={() => setRun((r) => r + 1)} />;
+  return (
+    <div ref={shell} tabIndex={-1} className="fixed inset-0 z-[200] overflow-hidden bg-[#0b0b1a] outline-none">
+      <GameOverlay
+        key={run}
+        onLandscape={landscape}
+        onRestart={() => setRun((r) => r + 1)}
+        onExit={() => {
+          if (location.hash === "#play") history.replaceState(null, "", location.pathname + location.search);
+          setOpen(false);
+        }}
+      />
+    </div>
+  );
 }

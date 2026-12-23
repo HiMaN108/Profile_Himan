@@ -24,6 +24,14 @@ export interface Mission {
   objective: string;
   impact: string;
   liveUrl: string;
+  /** Source code on GitHub. */
+  repoUrl?: string;
+  /** Shown in place of the company name, e.g. the hackathon it was built for. */
+  context?: string;
+  /** Gets the large card at the top of the projects grid. */
+  featured?: boolean;
+  /** 1280×800 screenshot. */
+  image?: { src: string; alt: string };
   /**
    * The live site is gone (client retired it, server shut down…). The card shows an
    * "Offline" badge and this note in place of the live link. Add `videoUrl` for a demo recording.

@@ -2,6 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
+import FinalistSpotlight from "@/components/site/FinalistSpotlight";
 import { achievements } from "@/lib/profile";
 
 type Stats = {
@@ -52,6 +53,7 @@ export default function Achievements() {
 
   return (
     <div>
+      <FinalistSpotlight />
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {achievements.map((a, i) => (
           <li key={a.title} className={`comic-card comic-hover group relative p-5 pt-6 ${i % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"}`}>

@@ -8,17 +8,19 @@ const comic = Bangers({ weight: "400", subsets: ["latin"], variable: "--font-com
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://profile-himan.vercel.app"),
   title: {
     default: "Himanshu Maurya — Software Developer",
     template: "%s | Himanshu",
   },
   description:
-    "Himanshu Maurya — software developer who builds in any stack, from real-time classrooms and payments to IoT hardware. Read the portfolio, or play through it as a retro platformer.",
+    "Himanshu Maurya — software developer who builds in any stack, from real-time classrooms and payments to voice AI. Top 500 Finalist at India Runs on Voice 2026. Read the portfolio, or explore a 3D island and battle the crab king.",
   openGraph: {
     title: "Himanshu Maurya — Software Developer",
-    description: "Read the portfolio, or play through it as a retro island platformer.",
+    description: "Read the portfolio, or play a 3D island adventure.",
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

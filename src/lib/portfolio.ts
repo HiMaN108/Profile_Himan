@@ -230,8 +230,8 @@ export const storyBeats = [
   },
   {
     kicker: "Phase 04: Next Mission",
-    title: "Ready for Deployment",
-    body: "Today, I combine my full-stack engineering speed with my research-driven problem-solving skills. Whether it's building a complex Next.js interface, architecting a secure backend, or optimizing a database, I am fully equipped and ready for the next high-stakes mission.",
+    title: "Building for a Billion Voices",
+    body: "Lately I've been building with voice and AI. Supplier Chaser, an assistant that phones suppliers in their own language, took our team of two to the India Runs on Voice Grand Finale as Top 500 Finalists. Next up: more products that solve everyday problems, maybe yours.",
   },
 ];
 

@@ -2,15 +2,9 @@ import * as Phaser from "phaser";
 import IslandScene from "@/game/IslandScene";
 import { PLAYER, VIEW_H, VIEW_W } from "@/game/tuning";
 
-/** Largest whole-number zoom that fits (crisp pixels); fractional only on tiny screens. */
-function fitZoom(parent: HTMLElement) {
-  const z = Math.min(parent.clientWidth / VIEW_W, parent.clientHeight / VIEW_H);
-  return z >= 2 ? Math.floor(z) : Math.max(0.5, z);
-}
-
 export function createGame(parent: HTMLElement) {
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: Phaser.CANVAS,
     parent,
     width: VIEW_W,
     height: VIEW_H,
@@ -24,16 +18,27 @@ export function createGame(parent: HTMLElement) {
       default: "arcade",
       arcade: { gravity: { x: 0, y: PLAYER.gravity }, debug: false },
     },
-    scale: { mode: Phaser.Scale.NONE, zoom: fitZoom(parent) },
+    scale: { mode: Phaser.Scale.NONE },
     scene: [IslandScene],
   });
 
-  const onResize = () => game.scale.setZoom(fitZoom(parent));
-  window.addEventListener("resize", onResize);
-
+  // Use physical pixels on high-density phones so the game still fills the
+  // short edge when the viewport is smaller than two CSS pixels per tile pixel.
+  const resize = () => {
+    const ratio = window.devicePixelRatio || 1;
+    const fit = Math.min(parent.clientWidth / VIEW_W, parent.clientHeight / VIEW_H);
+    const zoom = Math.floor(fit * ratio) / ratio || fit;
+    parent.style.setProperty("--screen-width", `${VIEW_W * zoom}px`);
+    parent.style.setProperty("--screen-height", `${VIEW_H * zoom}px`);
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(parent);
+  resize();
+  window.addEventListener("resize", resize);
   return {
     destroy() {
-      window.removeEventListener("resize", onResize);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
       game.destroy(true);
     },
   };

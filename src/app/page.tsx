@@ -23,7 +23,7 @@ import Skills from "@/components/site/sections/Skills";
 export default function Home() {
   return (
     <PaperMotion>
-      <div className="paper relative min-h-dvh text-[var(--foreground)]">
+      <div className="paper relative min-h-dvh overflow-x-clip text-[var(--foreground)]">
         <ScrollProgress />
         <EasterEggs />
         <Navbar />

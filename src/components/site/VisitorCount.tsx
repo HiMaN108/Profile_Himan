@@ -9,29 +9,55 @@ function ordinal(n: number) {
   return n.toLocaleString() + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
+type Count = { unique: number; visits: number; firstVisit: boolean };
+
+const VISITED = "hm_visited_v2"; // v2: counts moved to MongoDB and started again
+const COUNTED = "hm_session_counted_v2";
+
+async function countVisit(): Promise<Count> {
+  let firstVisit = false;
+  let newSession = false;
+  try {
+    firstVisit = !localStorage.getItem(VISITED);
+    newSession = !sessionStorage.getItem(COUNTED);
+  } catch {}
+
+  const res = await fetch("/api/visitors", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ firstVisit, newSession }),
+  });
+  if (!res.ok) throw new Error(`visitors: ${res.status}`);
+  const data = (await res.json()) as { unique: number; visits: number };
+
+  // Remember the visit only once it is saved, so a failed request is counted next time.
+  try {
+    localStorage.setItem(VISITED, "1");
+    sessionStorage.setItem(COUNTED, "1");
+  } catch {}
+  return { ...data, firstVisit };
+}
+
+// One request per page load, even if the component mounts twice.
+let pending: Promise<Count> | undefined;
+
 export default function VisitorCount() {
-  const [data, setData] = useState<{ unique: number; visits: number; firstVisit: boolean } | null>(null);
+  const [data, setData] = useState<Count | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    let firstVisit = false;
-    let newSession = false;
-    try {
-      firstVisit = !localStorage.getItem("hm_visited");
-      newSession = !sessionStorage.getItem("hm_session_counted");
-      localStorage.setItem("hm_visited", "1");
-      sessionStorage.setItem("hm_session_counted", "1");
-    } catch {}
-
-    fetch("/api/visitors", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ firstVisit, newSession }),
-    })
-      .then((r) => r.json())
-      .then((d) => d.unique != null && setData({ ...d, firstVisit }))
-      .catch(() => {});
+    let active = true;
+    pending ??= countVisit();
+    pending.then(
+      (count) => active && setData(count),
+      () => active && setFailed(true),
+    );
+    return () => {
+      active = false;
+    };
   }, []);
 
+  if (failed) return null;
   if (!data) return <span className="inline-block h-5 w-48 animate-pulse rounded bg-[var(--surface-strong)]" />;
 
   return (

@@ -1,9 +1,11 @@
 import * as Phaser from "phaser";
-import { paintAll } from "@/game/art";
+import { createDiorama } from "@/game/diorama";
+import Parrot from "./Parrot";
+import { paintAll, paintLagoon, paintDestinations } from "@/game/art";
 import { gameCommands, gameEvents, virtualInput } from "@/game/bus";
 import { infoPoints, zones, type InfoPoint, type ZoneId } from "@/game/content";
 import { sfx } from "@/game/sfx";
-import { CAMERA, JUICE, PLAYER, TILE, VIEW_H, VIEW_W } from "@/game/tuning";
+import { CAMERA, INTERACTION, JUICE, TIMING, TRAVEL, PLAYER, TILE, VIEW_H, VIEW_W } from "@/game/tuning";
 
 /* ─────────────────────────── Level layout ─────────────────────────── */
 
@@ -34,8 +36,8 @@ const POINT_X: Record<ZoneId, number[]> = {
   beach: [150, 360],
   jungle: [840, 1080, 1320, 1560],
   cliffs: [1880, 2040, 2200, 2360, 2600],
-  ruins: [2920, 3200, 3460, 3760, 4030],
-  volcano: [4380, 4560, 4800, 4980],
+  ruins: [2910, 3130, 3350, 3540, 3790, 4040],
+  volcano: [4340, 4470, 4600, 4800, 4920, 5040],
   harbor: [5420],
 };
 
@@ -58,14 +60,14 @@ const MANGO_ARCS: [number, number, number][] = [
   [950, 116, 4],
   [1200, 120, 3],
   [1430, 156, 4],
-  [1660, 108, 3],
+  [1648, 108, 3],
   [2480, 116, 4],
   [2700, 156, 3],
   [3330, 156, 4],
   [3600, 120, 3],
   [3880, 156, 4],
   [4660, 116, 4],
-  [5230, 120, 3],
+  [5208, 120, 3],
 ];
 
 /* ───────────────────────────── Scene ─────────────────────────────── */
@@ -74,12 +76,16 @@ type Trigger = { point: InfoPoint; x0: number; x1: number; active: boolean };
 
 export default class IslandScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Image;
+  private pip!: Parrot;
   private hero!: Phaser.GameObjects.Sprite;
   private keys!: Record<"left" | "right" | "a" | "d" | "up" | "w" | "space" | "z", Phaser.Input.Keyboard.Key>;
 
   private started = false;
   private paused = false;
-  private finished = false;
+  private celebrating = false;
+  private title!: Phaser.GameObjects.Container;
+  private turnIsland?: ReturnType<typeof createDiorama>;
+  private reducedMotion = false;
 
   private facing = 1;
   private lastGroundedAt = -Infinity;
@@ -110,7 +116,14 @@ export default class IslandScene extends Phaser.Scene {
   }
 
   create() {
+    this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     paintAll(this);
+    paintLagoon(this);
+    this.turnIsland = createDiorama(this);
+    this.title = this.add.container(0, 0, [
+      this.add.image(0, 0, "lagoon").setOrigin(0),
+      this.add.image(286, 98, "island"),
+    ]).setDepth(100).setScrollFactor(0);
     this.createAnimations();
     this.createBackground();
 
@@ -131,6 +144,8 @@ export default class IslandScene extends Phaser.Scene {
     this.player.setMaxVelocity(PLAYER.runSpeed * 1.5, PLAYER.maxFallSpeed);
     this.player.setCollideWorldBounds(true);
     this.hero = this.add.sprite(60, GROUND_Y, "hero", "idle").setOrigin(0.5, 1).setDepth(30);
+
+    this.pip = new Parrot(this, this.player, mangoGroup, (fruit) => this.collectMango(fruit), this.reducedMotion);
 
     this.physics.world.setBounds(0, -200, WORLD_W, VIEW_H + 400);
     this.physics.add.collider(this.player, solids);
@@ -173,22 +188,34 @@ export default class IslandScene extends Phaser.Scene {
       space: kb.addKey(K.SPACE),
       z: kb.addKey(K.Z),
     };
-    // ↓ / E / Enter are read by the React overlay to open details; keep them
-    // from scrolling the page underneath.
-    kb.addCapture([K.DOWN, K.E, K.ENTER]);
+    // Let React buttons and links keep their keyboard activation.
+    kb.disableGlobalCapture();
 
     const off = [
-      gameCommands.on("start", () => {
+      gameCommands.on("start", (destination) => {
+        if (this.started) return;
+        kb.resetKeys();
         this.started = true;
-        this.setZone("beach");
+        this.title.destroy();
+        this.turnIsland = undefined;
+        this.textures.remove("island");
+        this.textures.remove("lagoon");
+        this.travel(destination);
+      }),
+      gameCommands.on("travel", (destination) => {
+        if (this.started && !this.celebrating) this.travel(destination);
+      }),
+      gameCommands.on("fetchMango", () => {
+        if (this.started && !this.paused && !this.celebrating) this.pip.fetch();
       }),
       gameCommands.on("pause", () => {
         this.paused = true;
-        this.physics.pause();
+        this.scene.pause();
       }),
       gameCommands.on("resume", () => {
         this.paused = false;
-        this.physics.resume();
+        this.scene.resume();
+        if (!this.celebrating) this.physics.resume();
       }),
       gameCommands.on("respawn", () => this.respawn(false)),
     ];
@@ -196,13 +223,19 @@ export default class IslandScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => off.forEach((f) => f()));
 
     gameEvents.emit("fruit", { collected: 0, total: this.mangoesTotal });
-    gameEvents.emit("ready");
+    gameEvents.emit("ready", paintDestinations(this));
 
     // Dev-only hook for testing: window.__island.teleport(x)
     if (process.env.NODE_ENV !== "production") {
-      (window as unknown as { __island: unknown }).__island = {
+      const debug = window as Window & { __island?: unknown };
+      const controls = {
+        state: () => ({ x: this.player.x, y: this.player.y, found: [...this.discovered], fruits: this.mangoes }),
         teleport: (x: number) => (this.player.body as Phaser.Physics.Arcade.Body).reset(x, GROUND_Y - 60),
       };
+      debug.__island = controls;
+      this.events.once(Phaser.Scenes.Events.DESTROY, () => {
+        if (debug.__island === controls) delete debug.__island;
+      });
     }
   }
 
@@ -230,7 +263,7 @@ export default class IslandScene extends Phaser.Scene {
 
   private createBackground() {
     this.add.image(0, 0, "bg-sky").setOrigin(0).setScrollFactor(0).setDepth(0);
-    this.clouds = this.add.tileSprite(0, 6, VIEW_W, 64, "bg-clouds").setOrigin(0).setScrollFactor(0).setDepth(1);
+    this.clouds = this.add.tileSprite(0, 6, VIEW_W, 100, "bg-clouds").setOrigin(0).setScrollFactor(0).setDepth(1);
     this.hills = this.add.tileSprite(0, GROUND_Y - 84, VIEW_W, 72, "bg-hills").setOrigin(0).setScrollFactor(0).setDepth(2);
 
     // The volcano sits in a far parallax layer and comes into view near its zone.
@@ -315,11 +348,19 @@ export default class IslandScene extends Phaser.Scene {
     const at = (key: string, x: number, depth = 10, y = GROUND_Y) =>
       this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(depth);
 
-    [60, 300, 470, 650, 760, 1000, 1450, 1700, 5150, 5330].forEach((x) => at("palm", x, 9));
+    [26, 320, 457, 650, 760, 887, 1036, 1142, 1290, 1484, 1589, 1726, 5150, 5330].forEach(
+      (x, i) => at("palm", x, 9).setFlipX(i % 2 === 1).setScale(i % 3 === 0 ? 1.28 : 1),
+    );
     [110, 420, 900, 1130, 1380, 1620, 1940, 2280, 2520, 2750, 5260].forEach((x) => at("bush", x, 11));
     [2100, 2420, 2900, 3100, 4300, 4500, 4900].forEach((x) => at("rock", x, 11));
     [3050, 3330, 3600, 3900, 4150].forEach((x) => at("column", x, 9));
     at("boat", 5530, 4, GROUND_Y - 4).setScrollFactor(1);
+
+    this.add.particles(0, 0, "bg-smoke", {
+      x: VIEW_W / 2 + (4620 - VIEW_W / 2) * 0.3, y: GROUND_Y - 130,
+      lifespan: 2600, speedY: -16, speedX: 8, frequency: 350,
+      alpha: { start: .8, end: 0 }, scale: { start: .55, end: 1.35 },
+    }).setDepth(2.4).setScrollFactor(0.3);
 
     // Volcano embers drifting upward across the zone.
     this.add.particles(0, 0, "ember", {
@@ -337,7 +378,15 @@ export default class IslandScene extends Phaser.Scene {
     for (const zone of zones) {
       const pts = infoPoints.filter((p) => p.zone === zone.id);
       pts.forEach((point, i) => {
-        const x = POINT_X[zone.id][i] ?? ZONE_LAYOUT[zone.index].x0 + 120 + i * 160;
+        const x = POINT_X[zone.id][i];
+        if (x === undefined) throw new Error(`Missing island position for ${point.id}`);
+        if (point.kind !== "flag" && point.kind !== "block") {
+          const y = GROUND_Y - (point.kind === "temple" ? 64 : 26);
+          const marker = this.add.image(x, y, "marker").setDepth(24).setName(point.id);
+          if (!this.reducedMotion) this.tweens.add({
+            targets: marker, y: y - 3, yoyo: true, duration: TIMING.marker, repeat: -1,
+          });
+        }
         switch (point.kind) {
           case "sign":
             this.add.image(x, GROUND_Y, "sign").setOrigin(0.5, 1).setDepth(15);
@@ -350,7 +399,7 @@ export default class IslandScene extends Phaser.Scene {
           case "chest": {
             const chest = this.add.sprite(x, GROUND_Y, "chest", "closed").setOrigin(0.5, 1).setDepth(15);
             chest.setData("point", point.id);
-            this.triggers.push({ point, x0: x - 18, x1: x + 18, active: true });
+            this.triggers.push({ point, x0: x - INTERACTION.chestRadius, x1: x + INTERACTION.chestRadius, active: true });
             break;
           }
           case "flag":
@@ -386,8 +435,12 @@ export default class IslandScene extends Phaser.Scene {
   /* ─────────────────────────── Gameplay ─────────────────────────── */
 
   update(time: number, delta: number) {
+    if (!this.started) {
+      this.turnIsland?.(time, virtualInput.turn);
+      return;
+    }
     this.updateParallax(time);
-    if (!this.started || this.paused) {
+    if (this.celebrating || this.paused || this.physics.world.isPaused) {
       this.syncHero();
       return;
     }
@@ -395,7 +448,7 @@ export default class IslandScene extends Phaser.Scene {
     const dt = delta / 1000;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     const k = this.keys;
-    const grounded = body.blocked.down || body.touching.down;
+    const grounded = body.velocity.y >= 0 && (body.blocked.down || body.touching.down);
 
     // ── Input ──
     const left = k.left.isDown || k.a.isDown || virtualInput.left;
@@ -403,7 +456,8 @@ export default class IslandScene extends Phaser.Scene {
     const jumpHeld = k.space.isDown || k.up.isDown || k.w.isDown || k.z.isDown || virtualInput.jump;
     const jumpPressed =
       [k.space, k.up, k.w, k.z].some((key) => Phaser.Input.Keyboard.JustDown(key)) ||
-      (virtualInput.jump && !this.prevVirtualJump);
+      virtualInput.jumpQueued || (virtualInput.jump && !this.prevVirtualJump);
+    virtualInput.jumpQueued = false;
     this.prevVirtualJump = virtualInput.jump;
     if (jumpPressed) this.jumpPressedAt = time;
 
@@ -450,10 +504,10 @@ export default class IslandScene extends Phaser.Scene {
     this.wasGrounded = grounded;
 
     // Remember the last safe spot (not right at a pit's edge) for respawns.
-    if (grounded && !GAPS.some(([a, b]) => this.player.x > a - 28 && this.player.x < b + 28)) {
+    if (grounded && !GAPS.some(([a, b]) => this.player.x > a - INTERACTION.safeMargin && this.player.x < b + INTERACTION.safeMargin)) {
       this.safe = { x: this.player.x, y: this.player.y };
     }
-    if (this.player.y > VIEW_H + 24) this.respawn(true);
+    if (this.player.y > VIEW_H + INTERACTION.fallDepth) this.respawn(true);
 
     // ── Camera leans ahead in the running direction ──
     const lookTarget = Math.abs(vx) > 20 ? this.facing * CAMERA.lookAhead : this.lookAhead;
@@ -462,6 +516,7 @@ export default class IslandScene extends Phaser.Scene {
 
     this.animate(grounded, vx, body.velocity.y);
     this.syncHero();
+    this.pip.update(time, delta, this.facing);
     this.checkZone();
     this.checkTriggers();
   }
@@ -484,7 +539,7 @@ export default class IslandScene extends Phaser.Scene {
     if (key === "run") this.hero.anims.timeScale = 0.6 + (Math.abs(vx) / PLAYER.runSpeed) * 0.6;
     this.hero.setFlipX(this.facing < 0);
     // Blink while recovering from a fall.
-    this.hero.setVisible(this.time.now > this.invulnUntil || Math.floor(this.time.now / 80) % 2 === 0);
+    this.hero.setVisible(this.time.now > this.invulnUntil || Math.floor(this.time.now / TIMING.blink) % 2 === 0);
   }
 
   /** The visible sprite sits on the physics box's feet. */
@@ -499,14 +554,39 @@ export default class IslandScene extends Phaser.Scene {
     this.tweens.add({ targets: this.hero, scaleX: 1, scaleY: 1, duration: JUICE.squashMs, ease: "Quad.out" });
   }
 
+  /** Arrive on solid ground before the first trigger. No discoveries are awarded. */
+  private travel(id: ZoneId) {
+    const layout = ZONE_LAYOUT.find((zone) => zone.id === id)!;
+    const x = layout.x0 + TRAVEL.entryOffset;
+    const y = GROUND_Y - 7;
+    this.input.keyboard?.resetKeys();
+    this.lastGroundedAt = this.jumpPressedAt = -Infinity;
+    this.invulnUntil = 0;
+    this.facing = 1;
+    this.lookAhead = 0;
+    this.wasGrounded = true;
+    this.safe = { x, y };
+    this.setNear(null);
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    body.reset(x, y);
+    body.setGravityY(0);
+    this.hero.setFlipX(false).setVisible(true).play("idle");
+    this.syncHero();
+    this.pip.reset();
+    this.cameras.main.setFollowOffset(0, 0).centerOn(x, y);
+    this.setZone(id);
+    if (!this.reducedMotion) this.sparks.explode(TRAVEL.sparks, x, y);
+  }
+
   private respawn(fell: boolean) {
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     if (fell) {
       sfx.fall();
-      this.cameras.main.flash(120, 255, 255, 255);
+      this.dust.explode(6, this.safe.x, this.safe.y);
     }
     body.reset(this.safe.x, this.safe.y - 4);
-    this.invulnUntil = this.time.now + 900;
+    this.pip.reset();
+    this.invulnUntil = this.time.now + TIMING.recovery;
     this.lookAhead = 0;
   }
 
@@ -522,11 +602,11 @@ export default class IslandScene extends Phaser.Scene {
     // Hit-stop + bump: a couple of frames of freeze sell the impact.
     this.physics.pause();
     this.time.delayedCall(JUICE.hitStopMs, () => !this.paused && this.physics.resume());
-    this.cameras.main.shake(90, JUICE.bumpShake);
-    this.tweens.add({ targets: block, y: block.y - 5, duration: 70, yoyo: true, ease: "Quad.out" });
+    if (!this.reducedMotion) this.cameras.main.shake(TIMING.shake, JUICE.bumpShake);
+    this.tweens.add({ targets: block, y: block.y - INTERACTION.blockLift, duration: TIMING.bump, yoyo: true, ease: "Quad.out" });
     this.sparks.explode(10, block.x, block.y - 8);
     sfx.bump();
-    this.time.delayedCall(80, () => sfx.reveal());
+    this.time.delayedCall(TIMING.reveal, () => sfx.reveal());
 
     const trigger = this.triggers.find((t) => t.point.id === point.id);
     if (trigger) trigger.active = true;
@@ -534,9 +614,12 @@ export default class IslandScene extends Phaser.Scene {
   }
 
   private collectMango(m: Phaser.Physics.Arcade.Image) {
+    if (!m.active) return;
+    this.tweens.killTweensOf(m);
     this.sparks.explode(6, m.x, m.y);
     m.destroy();
     this.mangoes++;
+    if (this.mangoes === 1) this.pip.join();
     sfx.coin();
     gameEvents.emit("fruit", { collected: this.mangoes, total: this.mangoesTotal });
   }
@@ -554,11 +637,15 @@ export default class IslandScene extends Phaser.Scene {
 
   private checkTriggers() {
     const x = this.player.x;
-    const hit = this.triggers.find((t) => t.active && x >= t.x0 && x <= t.x1);
+    const hit = this.triggers.find((t) =>
+      t.active && x >= t.x0 && x <= t.x1 &&
+      (t.point.kind !== "chest" || this.discovered.has(t.point.id) ||
+        this.player.y >= GROUND_Y - INTERACTION.chestHeight),
+    );
     // Keep showing a bumped block's card until the player walks away from it.
     if (!hit && this.near?.kind === "block") {
       const t = this.triggers.find((tr) => tr.point.id === this.near!.id);
-      if (t && x > t.x0 - 40 && x < t.x1 + 40) return;
+      if (t && x > t.x0 - INTERACTION.rereadRadius && x < t.x1 + INTERACTION.rereadRadius) return;
     }
     this.setNear(hit?.point ?? null);
   }
@@ -570,12 +657,23 @@ export default class IslandScene extends Phaser.Scene {
     if (!point) return;
 
     if (!this.discovered.has(point.id)) {
+      const marker = this.children.getByName(point.id);
+      if (marker instanceof Phaser.GameObjects.Image) {
+        if (point.kind === "temple") {
+          for (const offset of [-14, 14]) {
+            const torch = this.add.image(marker.x + offset, GROUND_Y - 19, "torch").setDepth(14);
+            if (!this.reducedMotion) this.sparks.explode(6, torch.x, torch.y - 5);
+          }
+        }
+        this.tweens.killTweensOf(marker);
+        marker.destroy();
+      }
       this.discovered.add(point.id);
       gameEvents.emit("discovered", { id: point.id, found: this.discovered.size, total: infoPoints.length });
       if (point.kind === "sign" || point.kind === "temple") sfx.blip();
       if (point.kind === "chest") this.openChest(point.id);
     }
-    if (point.kind === "flag" && !this.finished) this.finish();
+    if (point.kind === "flag" && !this.celebrating) this.finish();
   }
 
   private openChest(id: string) {
@@ -589,17 +687,22 @@ export default class IslandScene extends Phaser.Scene {
   }
 
   private finish() {
-    this.finished = true;
+    this.celebrating = true;
+    this.physics.pause();
+    this.hero.play("idle");
     sfx.win();
     const flagX = this.player.x + 30;
     for (let i = 0; i < 4; i++) {
-      this.time.delayedCall(i * 260, () => this.sparks.explode(18, flagX + (i - 1.5) * 30, 70 + (i % 2) * 20));
+      this.time.delayedCall(i * TIMING.celebration, () => this.sparks.explode(18, flagX + (i - 1.5) * 30, 70 + (i % 2) * 20));
     }
-    gameEvents.emit("finished", {
-      fruits: this.mangoes,
-      fruitsTotal: this.mangoesTotal,
-      found: this.discovered.size,
-      total: infoPoints.length,
+    this.time.delayedCall(TIMING.victory, () => {
+      this.celebrating = false;
+      gameEvents.emit("finished", {
+        fruits: this.mangoes,
+        fruitsTotal: this.mangoesTotal,
+        found: this.discovered.size,
+        total: infoPoints.length,
+      });
     });
   }
 

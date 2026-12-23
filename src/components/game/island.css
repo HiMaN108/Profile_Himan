@@ -1,0 +1,238 @@
+.island {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#12162f 0 2px, #10132a 2px 4px);
+  color: white;
+  font-family: var(--font-pixel-body), monospace;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  container-type: size;
+}
+@media (orientation: portrait) {
+  .island[data-touch="true"] {
+    width: 100dvh;
+    height: 100dvw;
+    transform-origin: top left;
+    transform: translateX(100dvw) rotate(90deg);
+  }
+}
+.island button { cursor: pointer; touch-action: manipulation; }
+.island button:focus-visible, .island a:focus-visible { outline: 3px solid #60ffd0; outline-offset: 3px; }
+.island-mount {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.island-mount canvas, .island-screen {
+  grid-area: 1 / 1;
+  width: var(--screen-width, 100%) !important;
+  height: var(--screen-height, 100%) !important;
+  image-rendering: pixelated;
+}
+.island-screen {
+  container-type: size;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 3px #363e68, 0 16px 70px #02051f80;
+}
+.island-title { position: absolute; inset: 0; text-align: center; }
+.island-title .island-sound {
+  position: absolute;
+  right: 2.5%;
+  top: 4.5%;
+  font-size: clamp(12px,1.55cqw,22px);
+  padding: .32em .74em;
+}
+.island-logo { position: absolute; width: 53%; top: 19%; }
+.island-logo p {
+  font-size: 1.48cqw;
+  letter-spacing: .14em;
+  color: #affff2;
+  text-shadow: .16em .16em #241e55;
+}
+.island-logo h1 {
+  margin: 3cqw 0;
+  font-size: 4.25cqw;
+  color: #fff7db;
+  line-height: 1.33;
+  letter-spacing: -.045em;
+  -webkit-text-stroke: .13em #241a47;
+  paint-order: stroke fill;
+  text-shadow: 0 .08em #ab86bf, 0 .16em #241a47, .08em .2em #241a47;
+}
+.island-logo h1 span {
+  font-size: 1.61em;
+  color: #ffde53;
+  text-shadow: 0 .08em #fc8036, 0 .15em #b6354a, .075em .21em #241a47;
+}
+.island-start {
+  background: #ffdb4f;
+  color: #221633;
+  padding: 1.35cqw 2.1cqw;
+  font-size: 1.8cqw;
+  border: .37cqw solid #201537;
+  box-shadow: inset 0 .36cqw #fff3a1, inset 0 -.47cqw #f69235, 0 .65cqw #201537;
+}
+.island-start:enabled:hover { background: #fff38a; }
+.island-start:active { transform: translateY(.35cqw); }
+.island-footer {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.2cqw 0;
+  background: #0d1034ed;
+  border-top: .3cqw solid #8686d4;
+  font-size: clamp(12px, 1.9cqw, 28px);
+  white-space: pre;
+}
+.island-footer button { color: #a6e6ff; font-size: .86em; text-decoration: underline; text-underline-offset: .23em; }
+.island-hud {
+  position: absolute;
+  inset: 3.5% 2% auto;
+  display: flex;
+  align-items: center;
+  gap: 1.25cqw;
+  font-size: clamp(12px,1.86cqw,26px);
+}
+.island-hud > * { padding: .23em .58em; }
+.island-hud > :first-child { margin-right: auto; }
+.island-hud b { color: #ffdb54; }
+.island-hud i {
+  display: inline-block;
+  width: .65em;
+  height: .75em;
+  margin-right: .48em;
+  background: #ffbf29;
+  border-radius: 40% 50% 50% 60%;
+  box-shadow: inset -.19em -.12em #fa6730;
+  transform: rotate(25deg);
+}
+.island-hud i::before { content:""; display:block; margin: -.16em 0 0 .2em; width: .48em; height: .21em; background: #72dd60; }
+.island-banner {
+  position: absolute;
+  top: 21%;
+  width: 100%;
+  font-size: 2.35cqw;
+  text-align: center;
+  text-shadow: .13em .13em #202450;
+  animation: island-banner 2s both;
+}
+@keyframes island-banner { 0%,100% {opacity:0} 10%,80% {opacity:1} }
+.island-preview {
+  position: absolute;
+  bottom: 1.3%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: left;
+  width: 63%;
+  padding: .65cqw 1.6cqw;
+  font-size: clamp(12px, 1.85cqw, 25px);
+  line-height: 1.15;
+}
+.island-copy {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: .9em;
+}
+.island-meter { transform-origin: left; animation: island-fill .6s ease-out; }
+@keyframes island-fill { from { transform: scaleX(0); } }
+.island-pad {
+  position: absolute;
+  z-index: 2;
+  inset: auto max(2cqw, env(safe-area-inset-right)) max(3cqh, env(safe-area-inset-bottom)) max(2cqw, env(safe-area-inset-left));
+  display: flex;
+  gap: 1.5cqw;
+  align-items: end;
+  pointer-events: none;
+}
+.island-pad button {
+  pointer-events: auto;
+  touch-action: none;
+  width: clamp(44px, 15cqh, 86px);
+  aspect-ratio: 1;
+  color: white;
+  font-size: clamp(16px, 5cqh, 26px);
+  border: 2px solid white;
+  background: #11132de8;
+  box-shadow: 0 3px #161625;
+  border-radius: 22%;
+}
+.island-pad button:active { background: #456bbb; transform: translateY(2px); }
+.island-pad button:disabled { visibility: hidden; }
+.island-pad button:nth-child(3) { margin-left: auto; }
+.island-pad button:last-child { border-radius: 50%; color: #ffe173; width: clamp(48px,17cqh,96px); }
+.island[data-touch="true"] .island-preview { width: 52%; }
+@container (width < 800px) {
+  .island-screen .pixel-box { border-width: 2px; box-shadow: 0 0 0 2px #121229; }
+  .island-title .island-sound, .island-hud > * { padding: .4em .5em; }
+  .island-footer { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .island * { animation: none; }
+}
+
+.island-map-link {
+  position: absolute;
+  bottom: 18%;
+  left: 74.5%;
+  transform: translateX(-50%);
+  padding: .16em .75em;
+  font-size: clamp(12px, 1.7cqw, 24px);
+}
+.island-hud button:enabled:hover, .island-map-link:hover { background: #2d3468; }
+.island-hud button:disabled { cursor: default; }
+.island-call { margin-left: .5em; color: #6dfae3 !important; }
+.island-tip {
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 85%;
+  font-size: clamp(13px, 2cqw, 24px);
+  padding: .42em 1em;
+  text-align: center;
+  pointer-events: none;
+}
+.island-map {
+  width: min(92cqw, 165cqh, 920px);
+  max-height: 100%;
+  padding: clamp(12px, 3cqh, 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: clamp(13px, 3.4cqh, 21px);
+  line-height: 1.2;
+}
+.island-map header { margin-bottom: .4em; font-size: .9em; }
+.island-destinations {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: clamp(7px, 1.9cqh, 18px);
+  margin-top: .8em;
+}
+.island-destinations button {
+  padding: .3em;
+  line-height: 1.28;
+  text-align: left;
+  background: #1d2447;
+  border: 2px solid #505881;
+}
+.island-destinations button[aria-current] { border-color: #ffdb62; }
+.island-destinations button:hover { background: #303b70; border-color: #affff2; }
+.island-destinations canvas { width: 100%; image-rendering: pixelated; margin-bottom: .24em; }
+.island-destinations button > span { font-size: .86em; padding: 0 .15em; }
+@container (height < 360px) {
+  .island-destinations canvas { height: 12cqh; object-fit: cover; }
+  .island-destinations { margin-top: .45em; }
+}
+@container (width < 530px) {
+  .island-map { width: 100%; }
+  .island-destinations button > span { display: block; }
+  .island-destinations strong { display: block; }
+  .island-map-link { bottom: 20%; padding: .2em .5em; font-size: 10px; }
+  .island-hud { gap: 1.5cqw; font-size: 10px; }
+}

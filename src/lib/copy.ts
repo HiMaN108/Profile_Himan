@@ -16,7 +16,7 @@ export const copy = {
       "Pattern Seeker",
     ],
     blurb:
-      "I'm a software developer who isn't married to one stack. AI lets me pick up any language or framework fast — and solid fundamentals in DSA, systems and clean architecture are what let me use it well. From real-time classrooms and payment flows in production to IoT on a Raspberry Pi, I learn the pattern, then I ship.",
+      "I'm a software developer who isn't married to one stack. AI lets me pick up any language or framework fast — and solid fundamentals in DSA, systems and clean architecture are what let me use it well. From real-time classrooms and payment flows in production to voice AI that makes phone calls in Hindi, I learn the pattern, then I ship.",
     motto: "I follow patterns, not time.",
   },
   sections: {
@@ -49,7 +49,7 @@ export const copy = {
     achievements: {
       label: "Achievements",
       title: "Achievements",
-      description: "Numbers from real production work, plus live competitive-programming stats.",
+      description: "A hackathon finale, numbers from real production work, and live competitive-programming stats.",
     },
     offclock: {
       label: "Hobbies",
@@ -62,5 +62,15 @@ export const copy = {
       description: "Pick whichever channel suits you — I reply fastest on WhatsApp and email.",
     },
   } satisfies Record<SectionId, SectionCopy>,
+  aiWorkflow: {
+    title: "How I work with AI",
+    intro:
+      "I use AI coding tools like Claude Code and Codex every day to build faster. Speed doesn't replace judgement, so I stay responsible for every line that ships.",
+    steps: [
+      { title: "Build faster", body: "Claude and Codex help me explore ideas, write first drafts and handle the repetitive parts." },
+      { title: "Keep it optimized", body: "I refine the output for performance, readability and clean structure before it goes in." },
+      { title: "Cross-check", body: "I review the changes and test them myself, so I understand what I'm shipping." },
+    ],
+  },
   footer: "Thanks for reading.",
 };

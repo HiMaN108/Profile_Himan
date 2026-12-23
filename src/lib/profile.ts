@@ -2,6 +2,7 @@ import { ascentSparkCompany } from "@/components/ascentspark-data";
 import { btechProjectData } from "@/components/btech-project-data";
 import { iitBhuCompany } from "@/components/iitbhu-data";
 import { iiitKottayamCompany } from "@/components/iiitkottayam-data";
+import { independentProjects } from "@/components/independent-data";
 import { innovillaCompany, type Company, type Mission } from "@/components/innovilla-data";
 
 export type { Company };
@@ -88,12 +89,12 @@ export const education: Education[] = [
   { level: "High School (10th) · 2017", school: "Mahatma JF Public School, Varanasi", detail: "Secondary", score: "9.4 CGPA" },
 ];
 
-export type ProjectEntry =Mission & { company: string; logo: string };
+export type ProjectEntry = Mission & { company: string; logo: string };
 
-/** Every project across companies, latest first. */
-export const allProjects: ProjectEntry[] = [...experience, btechProjectData]
-  .flatMap((c) => c.missions.map((m) => ({ entry: { ...m, company: c.name, logo: c.logo }, key: timelineKey(m, c) })))
-  .sort((a, b) => newestFirst(a.key, b.key))
+/** Every project across companies: featured first, then latest first. */
+export const allProjects: ProjectEntry[] = [...experience, independentProjects, btechProjectData]
+  .flatMap((c) => c.missions.map((m) => ({ entry: { ...m, company: m.context ?? c.name, logo: c.logo }, key: timelineKey(m, c) })))
+  .sort((a, b) => Number(!!b.entry.featured) - Number(!!a.entry.featured) || newestFirst(a.key, b.key))
   .map((p) => p.entry);
 
 export type SkillGroup = { title: string; skills: string[] };
@@ -103,8 +104,9 @@ export const skillGroups: SkillGroup[] = [
   { title: "Frontend", skills: ["Next.js", "React", "Angular", "Tailwind CSS", "Framer Motion", "Three.js", "Responsive Design"] },
   { title: "Backend", skills: ["Laravel", "Node.js", "Nest.js", "REST APIs", "Authentication"] },
   { title: "Real-time & data", skills: ["LiveKit", "Amazon Chime SDK", "TanStack Query", "Firebase"] },
-  { title: "Databases", skills: ["MySQL", "PostgreSQL", "MongoDB"] },
-  { title: "Mobile, hardware & tools", skills: ["React Native", "Flutter", "Raspberry Pi", "IoT", "Git", "Postman", "Figma"] },
+  { title: "AI & voice", skills: ["Gemini", "Groq", "Sarvam AI", "Twilio", "Claude Code", "Codex"] },
+  { title: "Databases", skills: ["MySQL", "PostgreSQL", "MongoDB", "SQLite", "Prisma", "Drizzle"] },
+  { title: "Mobile, hardware & tools", skills: ["React Native", "Flutter", "Raspberry Pi", "IoT", "Docker", "Playwright", "Git", "Postman", "Figma"] },
 ];
 
 /** Projects whose stack mentions the skill (loose match: "Laravel" ↔ "Laravel APIs"). */
@@ -117,6 +119,23 @@ export function projectsUsing(skill: string): ProjectEntry[] {
     }),
   );
 }
+
+/** The headline achievement, shown large above the others. */
+export const finalist = {
+  title: "Top 500 Finalist",
+  event: "India Runs on Voice Grand Finale · Scaler × Wispr Flow",
+  date: "13 December 2026",
+  body: "From more than 1 lakh teams in Round 1 to the final 500. We got there with Supplier Chaser, a voice AI that phones suppliers in seven languages, from Hindi to Tamil, so small manufacturers don't have to. Built with Esha Kar as Team Class A.",
+  /** How the field narrowed, round by round. `width` is the bar length in %, for show rather than to scale. */
+  rounds: [
+    { name: "Round 1", count: "1 lakh+", note: "teams", width: 100 },
+    { name: "Round 2", count: "30,000+", note: "teams", width: 55 },
+    { name: "Round 3 · Final", count: "500", note: "teams, including ours 🎉", width: 18 },
+  ],
+  certificatePdf: "/images/achievements/india-runs-on-voice-certificate.pdf",
+  demo: "https://youtu.be/7Q1gH7WZqeY",
+  repo: "https://github.com/HiMaN108/supplier-chaser",
+};
 
 export type Achievement = { title: string; body: string; tag: string; link?: { label: string; href: string } };
 

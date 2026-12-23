@@ -71,7 +71,10 @@ export default function Hero() {
             </a>
           </div>
 
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <a href="#achievements" className="comic-chip !bg-[var(--tint-3)] hover:underline">
+              <span aria-hidden>🏆</span> Top 500 Finalist · India Runs on Voice
+            </a>
             <VisitorCount />
           </div>
         </div>

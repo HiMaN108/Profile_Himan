@@ -42,3 +42,45 @@ export const JUICE = {
   hitStopMs: 55,
   bumpShake: 0.004,
 };
+
+export const TIMING = {
+  banner: 2000,
+  preview: 1550,
+  victory: 960,
+  recovery: 900,
+  blink: 80,
+  shake: 90,
+  bump: 70,
+  reveal: 80,
+  celebration: 240,
+  marker: 850,
+  titleFrame: 1000 / 24,
+};
+
+export const INTERACTION = {
+  chestRadius: 12,
+  chestHeight: 20,
+  rereadRadius: 48,
+  safeMargin: 30,
+  fallDepth: 24,
+  blockLift: 5,
+  maxTitleTurn: 0.55,
+  titleSmoothing: 0.14,
+};
+
+export const PARROT = {
+  range: 100,
+  speed: 236,
+  followDistance: 17,
+  height: 21,
+  bob: 2,
+  flapMs: 130,
+  followMs: 85,
+  hintMs: 3200,
+  heartMs: 750,
+};
+
+export const TRAVEL = {
+  entryOffset: 54,
+  sparks: 12,
+};

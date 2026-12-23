@@ -1,55 +1,20 @@
-/**
- * What the player finds on the island, in order from left to right.
- * Everything is derived from the same data the Paper page uses.
- */
-import { ascentSparkCompany } from "@/components/ascentspark-data";
+import { independentProjects } from "@/components/independent-data";
 import { btechProjectData } from "@/components/btech-project-data";
-import { iiitKottayamCompany } from "@/components/iiitkottayam-data";
-import { iitBhuCompany } from "@/components/iitbhu-data";
-import type { Company } from "@/components/innovilla-data";
-import { innovillaCompany } from "@/components/innovilla-data";
 import { armoryItems } from "@/lib/armory";
-import { storyBeats } from "@/lib/portfolio";
+import { channels, experience } from "@/lib/profile";
 
 export type ZoneId = "beach" | "jungle" | "cliffs" | "ruins" | "volcano" | "harbor";
+export type Zone = { id: ZoneId; index: number; place: string; section: string };
+export type InfoKind = "sign" | "block" | "temple" | "chest" | "flag";
 
-export type Zone = {
-  id: ZoneId;
-  index: number;
-  /** Scenery name shown in the zone banner. */
-  place: string;
-  /** Which portfolio section this zone holds. */
-  section: string;
-};
-
-/** How the point looks and is triggered in the world. */
-export type InfoKind =
-  | "sign" // walk past it
-  | "block" // jump into it from below
-  | "temple" // walk in front of it
-  | "chest" // walk into it
-  | "flag"; // the finish
-
-export type Project = {
-  title: string;
-  subtitle: string;
-  role: string;
-  timeline: string;
-  impact: string;
-  tech: string[];
-  url?: string;
-};
-
+type Project = { title: string; description?: string; url?: string };
 export type InfoPoint = {
   id: string;
   kind: InfoKind;
   zone: ZoneId;
   title: string;
-  subtitle?: string;
   body?: string;
   bullets?: string[];
-  tags?: string[];
-  /** 0–100 power bar, used by skill blocks. */
   meter?: number;
   projects?: Project[];
   links?: { label: string; url: string }[];
@@ -64,145 +29,146 @@ export const zones: Zone[] = [
   { id: "harbor", index: 5, place: "Last Harbor", section: "Contact" },
 ];
 
-const companyPoint = (c: Company): InfoPoint => ({
-  id: `work-${c.name}`,
-  kind: "temple",
-  zone: "ruins",
-  title: c.name,
-  subtitle: `${c.role} · ${c.joinDate}${c.endDate ? ` – ${c.endDate}` : c.isCurrent ? " – present" : ""}`,
-  tags: [c.workMode, ...(c.isCurrent ? ["current"] : [])],
-  projects: c.missions.map((m) => ({
-    title: m.title,
-    subtitle: m.subtitle,
-    role: m.role,
-    timeline: m.timeline,
-    impact: m.impact,
-    tech: m.techStack,
-    url: m.offline ? undefined : m.liveUrl || undefined,
-  })),
-});
+const skills = [
+  ["Backend Systems", 92],
+  ["Real-time Product", 90],
+  ["Strategic Thinking", 88],
+  ["Frontend Polish", 86],
+] as const;
+
+const finalist = "Top 500 Finalist, India Runs on Voice 2026 (Scaler × Wispr Flow)";
+const stack = ["Next.js", "React", "TypeScript", "Tailwind CSS", "Three.js", "Blender"];
+const descriptions: Record<string, string> = {
+  "supplier-chaser": "Voice AI that phones suppliers",
+  "azzurro-review-insights": "Hotel review dashboard",
+};
+const independent = independentProjects.missions.map(({ title, id, liveUrl, repoUrl }) => ({
+  title,
+  description: descriptions[id],
+  url: liveUrl || repoUrl,
+}));
+const thesis = btechProjectData.missions[0];
 
 export const infoPoints: InfoPoint[] = [
-  // ── Beach: who this is ──────────────────────────────────────────
   {
     id: "hello",
-    kind: "sign",
     zone: "beach",
+    kind: "sign",
     title: "Himanshu Maurya",
-    subtitle: "Full Stack Developer · Real-time Systems Builder",
-    body:
-      "I build scalable backend services, real-time systems, and interactive web experiences — currently shipping web platforms at AscentSpark.",
-    bullets: ["Shipped on web & Samsung TV", "99.9% session reliability", "30%+ performance gain", "Currently at AscentSpark · open to opportunities"],
+    body: "Hi! I’m a software developer at AscentSpark.",
+    bullets: [finalist],
   },
   {
     id: "controls",
-    kind: "sign",
     zone: "beach",
+    kind: "sign",
     title: "How to play",
+    body: "Each island has a crystal. Follow the bridges east to Last Harbor.",
     bullets: [
-      "← → to walk, SPACE to jump (hold for higher)",
-      "Walk past signs to read them",
-      "Jump into ? blocks from below",
-      "↓ or E opens the full details",
-      "Collect mangoes and find every secret!",
+      "Move with WASD, the arrows or the touch stick. Press E or tap a crystal prompt to read.",
+      "Hold Space, J or the sword to attack. Dash with Shift, K or the lightning button.",
+      "In battle, defeat the guards to open each bridge. Beat Crownclaw and walk to the red flag.",
+      "Dodge red attacks. Collect three mangoes to restore one heart.",
+      "M toggles sound. Esc pauses or closes a panel.",
     ],
   },
-
-  // ── Jungle: the story ───────────────────────────────────────────
-  ...storyBeats.map<InfoPoint>((beat, i) => ({
-    id: `story-${i}`,
-    kind: "sign",
+  {
+    id: "study",
     zone: "jungle",
-    title: beat.title,
-    subtitle: beat.kicker,
-    body: beat.body,
+    kind: "sign",
+    title: "My B.Tech project",
+    body: "I built a system to detect and mitigate DDoS attacks.",
+    projects: [{ title: thesis.title, url: thesis.pdfUrl }],
+  },
+  {
+    id: "work",
+    zone: "jungle",
+    kind: "sign",
+    title: "Where I’ve worked",
+    body: "I’ve worked at IIT BHU, IIIT Kottayam and Innovilla.",
+    bullets: ["I’m currently at AscentSpark."],
+  },
+  {
+    id: "independent",
+    zone: "jungle",
+    kind: "sign",
+    title: "On my own",
+    body: "I built a voice AI for supplier calls and a hotel review dashboard.",
+    projects: independent,
+  },
+  {
+    id: "voice",
+    zone: "jungle",
+    kind: "sign",
+    title: "India Runs on Voice",
+    body: "I made the Top 500 in 2026.",
+    bullets: [finalist],
+  },
+  ...skills.map<InfoPoint>(([title, meter]) => ({
+    id: title,
+    zone: "cliffs",
+    kind: "block",
+    title,
+    meter,
   })),
-
-  // ── Cliffs: skills (jump into the blocks) ───────────────────────
-  {
-    id: "skill-backend",
-    kind: "block",
-    zone: "cliffs",
-    title: "Backend Systems",
-    meter: 92,
-    tags: ["APIs", "Auth", "Data", "Services", "Laravel", "Node.js"],
-  },
-  {
-    id: "skill-realtime",
-    kind: "block",
-    zone: "cliffs",
-    title: "Real-time Product",
-    meter: 90,
-    tags: ["Amazon Chime", "LiveKit", "WebRTC", "Low latency"],
-  },
-  {
-    id: "skill-strategy",
-    kind: "block",
-    zone: "cliffs",
-    title: "Strategic Thinking",
-    meter: 88,
-    tags: ["DSA", "Systems design", "Chess"],
-  },
-  {
-    id: "skill-frontend",
-    kind: "block",
-    zone: "cliffs",
-    title: "Frontend Polish",
-    meter: 86,
-    tags: ["React", "Next.js", "Tailwind CSS", "Framer Motion"],
-  },
   {
     id: "stack",
-    kind: "sign",
     zone: "cliffs",
+    kind: "sign",
     title: "Tech stack",
-    bullets: [
-      "Main: Next.js, React, TypeScript, C++, JavaScript",
-      "Support: Node.js, PostgreSQL, Laravel, Nest.js, Flutter",
-      "Special: Framer Motion, Three.js, Lottie, Figma",
-    ],
+    body: "What powers this island?",
+    bullets: stack,
   },
-
-  // ── Ruins: work, one temple per company ─────────────────────────
-  ...[ascentSparkCompany, innovillaCompany, iitBhuCompany, iiitKottayamCompany, btechProjectData].map(companyPoint),
-
-  // ── Volcano: side projects in chests ────────────────────────────
-  ...armoryItems.map<InfoPoint>((item) => ({
-    id: `side-${item.id}`,
-    kind: "chest",
+  ...experience.map<InfoPoint>(({ name, url, isCurrent }) => {
+    const title = name.replace(" Private Limited", "");
+    return {
+      id: title,
+      zone: "ruins",
+      kind: "temple",
+      title,
+      body: isCurrent ? "My current role as a software developer." : "Work experience",
+      links: [
+        { label: "View experience", url: "/#experience" },
+        { label: title, url },
+      ],
+    };
+  }),
+  {
+    id: "projects",
+    zone: "ruins",
+    kind: "temple",
+    title: "Independent projects",
+    body: "Supplier Chaser and Azzurro Review Insights",
+    projects: independent,
+  },
+  {
+    id: "thesis",
+    zone: "ruins",
+    kind: "temple",
+    title: "B.Tech project",
+    body: thesis.title,
+    projects: [{ title: thesis.title, url: thesis.pdfUrl }],
+  },
+  ...armoryItems.map<InfoPoint>(({ id, title, link }) => ({
+    id,
     zone: "volcano",
-    title: item.title,
-    subtitle: `${item.type} · ${item.status.replaceAll("_", " ").toLowerCase()}`,
-    body: item.brief,
-    tags: item.tech,
-    links: item.link ? [{ label: "Open", url: item.link }] : undefined,
+    kind: "chest",
+    title,
+    links: link ? [{ label: "Open project", url: link }] : undefined,
   })),
   {
-    id: "side-youtube",
-    kind: "chest",
+    id: "youtube",
     zone: "volcano",
+    kind: "chest",
     title: "YouTube channel",
-    subtitle: "Creator · gaming & build logs",
-    body: "I make videos about gaming and building things. Come say hi.",
     links: [{ label: "Visit channel", url: "https://www.youtube.com/@Kaitavaplayz" }],
   },
-
-  // ── Harbor: contact ─────────────────────────────────────────────
   {
     id: "contact",
-    kind: "flag",
     zone: "harbor",
-    title: "You made it! Let's talk.",
-    body: "Thanks for playing through my portfolio. I'd love to hear from you.",
-    links: [
-      { label: "Email", url: "mailto:him2000.maurya@gmail.com" },
-      { label: "LinkedIn", url: "https://www.linkedin.com/in/himanshu-maurya-81a92b200/" },
-      { label: "WhatsApp", url: "https://wa.me/+918081534758" },
-      { label: "Discord", url: "https://discord.gg/mrUh4rfnY" },
-      { label: "X (Twitter)", url: "https://x.com/HiMaN108" },
-      { label: "Resume (PDF)", url: "/images/HimanshuResume.pdf" },
-    ],
+    kind: "flag",
+    title: "You made it!",
+    body: "Thanks for exploring my island. Let’s talk!",
+    links: channels.filter((c) => c.primary).map(({ name, href }) => ({ label: name, url: href })),
   },
 ];
-
-export const pointsInZone = (zone: ZoneId) => infoPoints.filter((p) => p.zone === zone);
